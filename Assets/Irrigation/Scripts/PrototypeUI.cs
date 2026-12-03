@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +35,26 @@ namespace Irrigation {
    var t=Label(r,title,6,0,w-12,h,17,white,primary);t.alignment=TextAnchor.MiddleCenter;
    b.onClick.AddListener(()=>{if(busy&&!allowWhileBusy)return;action();Refresh();});return b;
   }
-  void Clear(RectTransform p){for(int i=p.childCount-1;i>=0;i--){var child=p.GetChild(i).gameObject;child.SetActive(false);Destroy(child);}}
+  readonly List<MaskableGraphic> clearBuffer=new List<MaskableGraphic>(64);
+  void Clear(RectTransform p){
+   for(int i=p.childCount-1;i>=0;i--){
+    var child=p.GetChild(i).gameObject;
+    // 先把子层级里的 MaskableGraphic 主动从 RectMask2D 的裁剪列表里摘出来，再销毁。
+    // 直接 SetActive(false)+Destroy 时，ugui 可能把已失效的实例留在
+    // RectMask2D.m_MaskableTargets 里（移除动作要先访问 CanvasRenderer，
+    // 一旦它已被回收就会抛异常、移除被跳过），之后每次 Canvas 刷新都重复抛
+    // MissingComponentException——“HudBorder”那道刷屏就是这个。
+    // 注意：maskable 的 setter 只改字段、不会摘列表，必须显式 RecalculateClipping()。
+    clearBuffer.Clear();child.GetComponentsInChildren(true,clearBuffer);
+    for(int k=0;k<clearBuffer.Count;k++){
+     var g=clearBuffer[k];if(g==null)continue;
+     g.maskable=false;
+     try{g.RecalculateClipping();}catch(Exception){/* 裁剪回调异常不应中断重建 */}
+    }
+    try{child.SetActive(false);}catch(Exception){/* 同上 */}
+    Destroy(child);
+   }
+  }
   void Line(Transform p,float x,float y,float w){Panel(p,"Divider",x,y,w,1,line);}
   void Header(Transform p,string title,string desc){Label(p,title,24,20,940,38,26,white,true);Label(p,desc,24,67,940,43,16,muted);Line(p,24,115,952);}
   string F(double v){return v.ToString("F2");} string DateLabel(){return DayText(sim.Day)+(sim.Finished?" · 已日结":"");}
@@ -204,6 +223,8 @@ namespace Irrigation {
    station=Cube("MobileStation",new Vector3(19,1.2f,4),new Vector3(4.5f,2.4f,2.7f),C("DCE5E3"),agents);Cube("StationWindow",new Vector3(19,1.8f,2.61f),new Vector3(2.7f,.7f,.1f),C("3D8F9E"),station);
    robot=Cube("Robot",new Vector3(16,.55f,-4),new Vector3(1.7f,1.1f,1.5f),C("F4BB71"),agents);
    drone=Cube("Drone",new Vector3(14,5,-8),new Vector3(2,.3f,1),C("A6D4ED"),agents);
+   // 场景里另有一台 Main Camera 常驻输出到屏幕，保证 Game 视图里始终有相机在渲染；
+   // 这里再创建一台 FieldCamera 专门渲染沙盘到 RenderTexture（显示在右侧/中央的图里）。
    var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();cam.transform.position=new Vector3(30,35,-35);cam.transform.LookAt(new Vector3(-1,0,0));cam.orthographic=true;cam.orthographicSize=18;cam.backgroundColor=C("233B43");cam.clearFlags=CameraClearFlags.SolidColor;texture=new RenderTexture(1400,650,24);cam.targetTexture=texture;
    cam.nearClipPlane=.1f;cam.farClipPlane=150;
   }

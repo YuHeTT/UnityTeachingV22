@@ -27,7 +27,7 @@ namespace Irrigation {
    WelcomeCard(1248,608,"出故障后有序恢复供水","派机器人排查和检修，重新测量确认。\n修好后保留已供水量，接着安排剩余任务。");
   }
  }
- public class WelcomeFade:MaskableGraphic {
+ public class WelcomeFade:SafeGraphic {
   protected override void OnPopulateMesh(VertexHelper vh){vh.Clear();float[] xs={0,440,600,760,980,1920},a={.99f,.99f,.93f,.30f,.02f,.02f};for(int i=1;i<xs.Length;i++){int n=vh.currentVertCount;Color l=new Color(.018f,.052f,.075f,a[i-1]),r=new Color(.018f,.052f,.075f,a[i]);vh.AddVert(new Vector3(xs[i-1],0),l,Vector2.zero);vh.AddVert(new Vector3(xs[i],0),r,Vector2.zero);vh.AddVert(new Vector3(xs[i],-1080),r,Vector2.zero);vh.AddVert(new Vector3(xs[i-1],-1080),l,Vector2.zero);vh.AddTriangle(n,n+1,n+2);vh.AddTriangle(n,n+2,n+3);}}
  }
 }

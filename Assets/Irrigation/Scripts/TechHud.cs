@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,7 +15,7 @@ namespace Irrigation {
    var t=new Texture2D(64,64,TextureFormat.RGBA32,false);var px=new Color[4096];for(int y=0;y<64;y++)for(int x=0;x<64;x++)px[y*64+x]=new Color(1,1,1,(x+y<11||(63-x)+(63-y)<11)?0:1);t.SetPixels(px);t.Apply();t.wrapMode=TextureWrapMode.Clamp;hudSprite=Sprite.Create(t,new UnityEngine.Rect(0,0,64,64),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(14,14,14,14));
    glassMaterial=new Material(Resources.Load<Shader>("HudGlass"));glassMaterial.SetFloat("_BlurSize",3.5f);glassMaterial.SetFloat("_TintMix",.72f);
   }
-  HudFrame Frame(RectTransform r,bool quiet=false,float opacity=.28f){var border=Rect(r,"HudBorder",0,0,r.rect.width,r.rect.height);border.anchorMin=Vector2.zero;border.anchorMax=Vector2.one;border.offsetMin=Vector2.zero;border.offsetMax=Vector2.zero;var f=border.gameObject.AddComponent<HudFrame>();f.color=Alpha(teal,opacity);f.raycastTarget=false;f.quiet=quiet;return f;}
+  HudFrame Frame(RectTransform r,bool quiet=false,float opacity=.28f){var border=Rect(r,"HudBorder",0,0,r.rect.width,r.rect.height);if(border.GetComponent<CanvasRenderer>()==null)border.gameObject.AddComponent<CanvasRenderer>();border.anchorMin=Vector2.zero;border.anchorMax=Vector2.one;border.offsetMin=Vector2.zero;border.offsetMax=Vector2.zero;var f=border.gameObject.AddComponent<HudFrame>();f.color=Alpha(teal,opacity);f.raycastTarget=false;f.quiet=quiet;return f;}
   void Glass(RectTransform r){var image=r.GetComponent<Image>();image.color=Alpha(image.color,1);image.sprite=hudSprite;image.type=Image.Type.Sliced;image.material=glassMaterial;MaterialPanel(r);Frame(r,true,.12f);var signal=Rect(r,"PanelSignal",0,0,r.rect.width,r.rect.height);signal.anchorMin=Vector2.zero;signal.anchorMax=Vector2.one;signal.offsetMin=signal.offsetMax=Vector2.zero;signal.gameObject.AddComponent<SignalFrame>().raycastTarget=false;}
   void StyleButton(RectTransform r,bool primary){var image=r.GetComponent<Image>();image.sprite=hudSprite;image.type=Image.Type.Sliced;image.color=Alpha(primary?C("177092"):C("1C4359"),primary?.48f:.21f);MaterialButton(r,primary);var f=Frame(r,true,primary?.6f:.12f);var hover=r.gameObject.AddComponent<HudHover>();hover.frame=f;hover.idle=f.color;hover.hover=Alpha(teal,.95f);}
   void TechWorkbenchBuild(){

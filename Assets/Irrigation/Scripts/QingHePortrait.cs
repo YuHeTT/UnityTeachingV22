@@ -2,7 +2,7 @@
 using UnityEngine.UI;
 namespace Irrigation {
  // Shared selected B-style floating chibi robot cutout for the menu, guide, chat and draggable mascot.
- public class QingHePortrait:MaskableGraphic {
+ public class QingHePortrait:SafeGraphic {
   Texture2D portrait;float tick;
   public override Texture mainTexture {get{return portrait!=null?portrait:Texture2D.whiteTexture;}}
   protected override void Awake(){base.Awake();portrait=Resources.Load<Texture2D>("QingHeRobot");SetMaterialDirty();}

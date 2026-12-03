@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 namespace Irrigation {
- public class HudFrame : MaskableGraphic {
+ public class HudFrame : SafeGraphic {
   public bool quiet;public float thickness=1;
   protected override void OnPopulateMesh(VertexHelper vh){
    vh.Clear();float w=rectTransform.rect.width,h=rectTransform.rect.height,c=quiet?5:12;
@@ -19,11 +19,11 @@ namespace Irrigation {
   public void OnPointerEnter(PointerEventData e){over=true;}public void OnPointerExit(PointerEventData e){over=false;}
   void Update(){if(frame)frame.color=Color.Lerp(frame.color,over?hover:idle,Time.unscaledDeltaTime*12);}
  }
- public class HudVignette : MaskableGraphic {
+ public class HudVignette : SafeGraphic {
   protected override void OnPopulateMesh(VertexHelper vh){vh.Clear();float w=rectTransform.rect.width,h=rectTransform.rect.height;Strip(vh,new Vector2(0,0),new Vector2(w,0),new Vector2(w,-h*.18f),new Vector2(0,-h*.18f));Strip(vh,new Vector2(w,-h),new Vector2(0,-h),new Vector2(0,-h*.79f),new Vector2(w,-h*.79f));Strip(vh,new Vector2(0,-h),new Vector2(0,0),new Vector2(w*.23f,0),new Vector2(w*.23f,-h));Strip(vh,new Vector2(w,0),new Vector2(w,-h),new Vector2(w*.74f,-h),new Vector2(w*.74f,0));}
   void Strip(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d){int k=vh.currentVertCount;Vector2[] p={a,b,c,d};for(int i=0;i<4;i++){var v=UIVertex.simpleVert;v.position=p[i];v.color=new Color(.015f,.055f,.1f,i<2?.83f:0);vh.AddVert(v);}vh.AddTriangle(k,k+1,k+2);vh.AddTriangle(k,k+2,k+3);}
  }
- public class HudPlot : MaskableGraphic {
+ public class HudPlot : SafeGraphic {
   public bool showThreshold=true;public double[] values=new double[0],limits=new double[0];public int mode,selected=-1;public double maximum=2;public Color accent=new Color(.25f,.85f,1),warn=new Color(1,.66f,.32f);
   protected override void OnPopulateMesh(VertexHelper vh){vh.Clear();float w=rectTransform.rect.width,h=rectTransform.rect.height;
    if(mode==1){Ring(vh,new Vector2(w*.5f,-h*.5f),Mathf.Min(w,h)*.44f,5,1,new Color(accent.r,accent.g,accent.b,.12f));Ring(vh,new Vector2(w*.5f,-h*.5f),Mathf.Min(w,h)*.44f,5,values.Length==0?0:(float)values[0],accent);return;}
