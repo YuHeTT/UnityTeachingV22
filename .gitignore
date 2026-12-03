@@ -75,6 +75,10 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
+# 运行期自检/截图输出：代码里写的是 Application.dataPath/.. = 本仓库根目录
+# （PrototypeUI.Capture、WorldTeaching.ReadyMarker、PresentationUI 都会往这里写）
+/SmokeOutput/
+
 # ------------------------------------------------------------------------------
 #  6. 美术/建模的中间文件
 #     .blend1 是 Blender 每次保存自动生成的备份，模型改 20 次就多 20 份；
