@@ -1,0 +1,32 @@
+# ==============================================================================
+#  FIELD / FLOW v3.5 · 编辑器统一设置
+#
+#  这个文件不参与编译，只是让 VS / VS Code / Rider / Sublime 打开工程时
+#  自动采用同一套缩进、编码、换行，减少「只改了空格」的假 diff。
+#  规则与 .gitattributes 保持一致：文本一律 UTF-8 + LF。
+# ==============================================================================
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = false
+
+# C#：Unity 官方风格是 4 空格、大括号另起一行
+[*.cs]
+indent_size = 4
+trim_trailing_whitespace = true
+
+# Unity 的 YAML 资源：2 空格缩进，行尾空格不能删（YAML 有语义）
+[*.{unity,prefab,asset,mat,anim,controller,physicMaterial,physicsMaterial2D,preset,terrainlayer,mixer,shadervariants,spriteatlas,flare,fontsettings,guiskin,meta}]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# 配置、数据与文档
+[*.{json,xml,yml,yaml,asmdef,asmref,md,txt,shader,cginc,hlsl,compute}]
+indent_size = 2
+trim_trailing_whitespace = false

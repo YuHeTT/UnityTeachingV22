@@ -1,0 +1,1065 @@
+{
+  "source": "v2.2 附录B",
+  "rows": [
+    {
+      "row": "1",
+      "name": "原分组：时间、场景和地理",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Scenario"
+    },
+    {
+      "row": "2",
+      "name": "N 仿真天数 d",
+      "value_range": "主137；通用案例125；P正整数",
+      "range_source": "主案例由R7阶段日期含首尾计数；125来自R2通用示例",
+      "dependencies": "受起止日期影响；改变N需同步天气、预报、事件和KPI，不能只改UI",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "3",
+      "name": "date d J 日期和日序",
+      "value_range": "主2020-05-01至09-14；d=1…137；J=122…258",
+      "range_source": "日历推算；2020为闰年；不是试验精确播期",
+      "dependencies": "每推进一日递增；任意跳转须计算历史或加载检查点",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "4",
+      "name": "stage 阶段及日数",
+      "value_range": "五阶段39/23/24/29/22，主配置固定",
+      "range_source": "R7第967页；没有当地年际历期区间",
+      "dependencies": "真实受品种、播期、温度与管理影响；本系统只由日历切换，不动态模拟",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "5",
+      "name": "z 海拔 m",
+      "value_range": "1581，主配置固定；O无误差范围",
+      "range_source": "R7第967页站点参数",
+      "dependencies": "受地理位置影响，输入Patm公式；不是逐日可调天气",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "6",
+      "name": "φ 纬度 rad",
+      "value_range": "(37+50/60)π/180≈0.660316；P[−π/2,π/2]",
+      "range_source": "R7纬度37°50′N；仅主站点启用辐射推算",
+      "dependencies": "影响Ra、Rso和Rn；纬度与经度不要颠倒",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "7",
+      "name": "longitude 经度 °",
+      "value_range": "102+51/60=102.85；P[−180,180]",
+      "range_source": "R7位置；当前日模型只作元数据",
+      "dependencies": "用于地图定位，不直接进入本系统日ET0",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Scenario"
+    },
+    {
+      "row": "8",
+      "name": "A 各区面积 m²",
+      "value_range": "10000/12000/8000/15000/11000/14000；P>0",
+      "range_source": "D六区工程规模，合计70000；非R7小区实测",
+      "dependencies": "影响体积换算、风险权重、容量；改变后必须重算",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "9",
+      "name": "zone_count 与 zone_id",
+      "value_range": "固定6区；A—F唯一",
+      "range_source": "D为当前调度与资产范围，非论文规定",
+      "dependencies": "影响队列、阀映射；重复ID或缺区拒绝载入",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "10",
+      "name": "品种与密度 株/ha",
+      "value_range": "中地88；80000；文献仅报告该点值",
+      "range_source": "R7第968页；没有该试验的密度试验范围",
+      "dependencies": "真实影响冠层、生长和耗水；本系统为元数据/显示密度，不反推Kc",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scenario"
+    },
+    {
+      "row": "11",
+      "name": "原分组：气象输入",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "12",
+      "name": "Tmax Tmin T ℃",
+      "value_range": "本版采用表42生成范围；P高于绝对零度且Tmin≤Tmax；D自动计算支持0—45℃",
+      "range_source": "D是无冻害生长季计算支持范围，并非R8实测极值或玉米耐受范围",
+      "dependencies": "由天气驱动；影响e°、Δ、长波和ET0；超D保留并暂停自动建议",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "13",
+      "name": "RHmax RHmin RHmean %",
+      "value_range": "P[0,100]，RHmin≤RHmax；O不用于本版；采用D设计范围",
+      "range_source": "相对湿度定义；R1湿度公式；降级mean路径单独标记",
+      "dependencies": "受水汽、温度和测量定义影响；影响ea、VPD、Rnl；越界拒收",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "14",
+      "name": "uz u2 风速 m/s",
+      "value_range": "P≥0；D[0,10]；O不用于本版；采用D设计范围",
+      "range_source": "D限制是本项目测试包支持范围，不是当地极值或仪器额定值",
+      "dependencies": "受天气、测高和地表影响；进入ET0；超D转人工质检",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "15",
+      "name": "zu 测风高度 m",
+      "value_range": "必须从数据说明取得；D[0.5,10]；缺省null",
+      "range_source": "F05经验换算；此支持区间是项目限制",
+      "dependencies": "影响u2换算；测高缺失时拒收；本版固定2米；已是u2则不调用F05",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "16",
+      "name": "RAIN 降雨 mm/d",
+      "value_range": "P≥0；D[0,20]；O不用于本版；采用D设计范围",
+      "range_source": "20是无径流简化的保守开发边界，不能保证范围内一定无径流",
+      "dependencies": "影响Win、DP、Dr；超20暂停自动推荐并提示需要径流/积水扩展",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "17",
+      "name": "Rs 短波辐射 MJ/(m²·d)",
+      "value_range": "P≥0；D需Rso>0且Rs/Rso≥0.3；O不用于本版；采用D设计范围",
+      "range_source": "R1辐射定义；比值低端0.3为项目质检门槛，不是物理下限",
+      "dependencies": "受日期、云和气溶胶影响；先确认日累计/平均功率及单位",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "18",
+      "name": "Rn 净辐射 MJ/(m²·d)",
+      "value_range": "可为负；D[−5,30]；O不用于本版；采用D设计范围；来源为实测或F11",
+      "range_source": "D为输入支持范围，不是当地观测或FAO通用硬界",
+      "dependencies": "受净短波、净长波影响；负ET0另标，不把Rn截成0",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "19",
+      "name": "G 土壤热通量 MJ/(m²·d)",
+      "value_range": "日尺度默认0；可正可负，无统一固定范围",
+      "range_source": "R1第4章日尺度近似；不是土温实测为0",
+      "dependencies": "受土壤升降温与时间尺度影响；小时模型禁用此固定近似",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "20",
+      "name": "Patm 气压 kPa",
+      "value_range": "P>0；默认按1581m由F04估计；O不用于本版；采用D设计范围",
+      "range_source": "R1式7；【证据说明E15】",
+      "dependencies": "受海拔和天气影响；有可靠气压则不用海拔重复估计",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "21",
+      "name": "radiation_kind 辐射类型",
+      "value_range": "枚举net_radiation或shortwave；必须声明",
+      "range_source": "D数据契约",
+      "dependencies": "决定F07—F11是否执行；辐射类型缺失时拒收",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "22",
+      "name": "forecast lead_day d",
+      "value_range": "主0/1/2；末季≤剩余天数−1",
+      "range_source": "D三日预测；【证据说明E16】",
+      "dependencies": "受签发日期和有效日期影响；未来签发预报不可提前读",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "23",
+      "name": "forecast rain_scale",
+      "value_range": "通用案例第1提前日0.8、第2/3提前日0.6；主实测模式不用",
+      "range_source": "D测试预报系数，无论文统计依据",
+      "dependencies": "只改预报，不改实际RAIN；不得称本地预报准确率",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "24",
+      "name": "通用合成天气范围",
+      "value_range": "Tmax24—34、Tmin10—17℃；RHmean40—55%；u2约1.5—2.5；Rn9—15；RAIN取0/5/6/8/10/12",
+      "range_source": "【证据说明E17】；严格离散极值以文件统计为准",
+      "dependencies": "仅case_generic_125；不拼接到137天主案例；海拔旧1500仅通用案例",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "25",
+      "name": "原分组：气象派生量与公式常数",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "26",
+      "name": "e° es ea VPD kPa",
+      "value_range": "e°、es>0；ea∈[0,es]；VPD=es−ea≥0为本系统非凝结路径",
+      "range_source": "由F01—F03和数据质检形成的数学域；O不用于本版；采用D设计范围",
+      "dependencies": "受温湿度影响；ea>es先核对露点/湿度定义，不偷偷截断",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "27",
+      "name": "Δ 斜率 kPa/℃",
+      "value_range": "本支持温度内>0，无另设硬上限",
+      "range_source": "F02按R1式13计算",
+      "dependencies": "受T影响，进入ET0分子和分母；禁止手填替换",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "28",
+      "name": "γ kPa/℃",
+      "value_range": ">0；同站估计气压时固定",
+      "range_source": "F04，R1式8",
+      "dependencies": "受Patm影响；不能把γ和土壤容重都命名gamma",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "29",
+      "name": "dr_e 日地距离因子",
+      "value_range": "数学包络[0.967,1.033]",
+      "range_source": "F07余弦函数幅度0.033；不是观测区间",
+      "dependencies": "只受J影响；与缺水Dr区分大小写和字段名",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "30",
+      "name": "δ 赤纬与ωs 时角 rad",
+      "value_range": "δ∈[−0.409,0.409]；ωs∈[0,π]",
+      "range_source": "F07—F08数学域；极地另需算法",
+      "dependencies": "受J、φ影响；arccos实参超域时查适用性",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "31",
+      "name": "Ra Rso Rns MJ/(m²·d)",
+      "value_range": "≥0；本案例Rso必须>0；无全地球统一日上限",
+      "range_source": "F09—F10物理/计算关系",
+      "dependencies": "Ra受J、φ；Rso另受z；Rns受Rs与α；派生只读",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "32",
+      "name": "rs 相对短波",
+      "value_range": "原始Rs/Rso≥0；F11取min(1,比值)；D原比值<0.3需质检",
+      "range_source": "上限1来自R1式39说明；下限质检由项目设定",
+      "dependencies": "受实测Rs与晴空估计影响；不得把极低值静默上调",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "33",
+      "name": "Rnl 净长波 MJ/(m²·d)",
+      "value_range": "无脱离输入的统一数值范围；支持域内应检查非负",
+      "range_source": "R1式39经验关系；负值可能说明超适用域",
+      "dependencies": "受温度四次方、ea和rs影响；异常停用Rs推算路径并质检",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "34",
+      "name": "ET0 mm/d",
+      "value_range": "本模型采用≥0；D>15触发复核；O不用于本版；采用D设计范围",
+      "range_source": "R1式6；15是项目异常筛查值而非物理上限",
+      "dependencies": "由T、Rn、G、u2、VPD、Δ、γ共同影响；不加固定天气百分比",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Weather"
+    },
+    {
+      "row": "35",
+      "name": "α 与σ",
+      "value_range": "α固定0.23；σ固定4.903×10⁻⁹ MJ/(K⁴·m²·d)",
+      "range_source": "R1参考草地与Stefan–Boltzmann常数",
+      "dependencies": "α不是地膜材料属性；σ不得编辑或调参",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "36",
+      "name": "Gsc 与太阳几何常数",
+      "value_range": "Gsc=0.0820；365、0.033、0.409、1.39固定",
+      "range_source": "R1式21、23、24；单位见F07—F09",
+      "dependencies": "数学/标准关系常数，不随案例任意修改",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "37",
+      "name": "水汽公式常数",
+      "value_range": "0.6108、17.27、237.3、4098固定",
+      "range_source": "R1式11—13的标准经验系数",
+      "dependencies": "不当作本地拟合参数；温度与水汽压单位改变须重推",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "38",
+      "name": "气压和风速系数",
+      "value_range": "101.3、293、0.0065、5.26、0.000665；4.87、67.8、5.42固定",
+      "range_source": "R1式7、8、47",
+      "dependencies": "分别用于F04/F05；不能把zu与海拔z互换",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "39",
+      "name": "ET0与辐射常数",
+      "value_range": "0.408、900、273、0.34；0.75、2×10⁻⁵；0.34、0.14、1.35、0.35固定",
+      "range_source": "R1日ET0及晴空/长波方程；273和长波换算273.16按各式保留",
+      "dependencies": "只适用于本文件单位及日尺度；不混用小时常数",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "40",
+      "name": "单位换算常数",
+      "value_range": "1000mm/m；10000m²/ha；3600s/h；日平均W/m²乘0.0864",
+      "range_source": "物理单位恒等式，无调参范围",
+      "dependencies": "只改单位，不代表有效率；不能重复换算",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Weather"
+    },
+    {
+      "row": "41",
+      "name": "原分组：土壤、作物和状态",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SoilModel"
+    },
+    {
+      "row": "42",
+      "name": "θFC θWP θsat m³/m³",
+      "value_range": "主0.29/0.13/0.426；P 0≤WP<FC≤sat≤1；本版为固定场地值",
+      "range_source": "R7第967页单组剖面值；不是三个范围端点或统计置信区间",
+      "dependencies": "真实受质地、结构、有机质等影响；本系统固定，不能随一天雨量修改",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "43",
+      "name": "ρb 容重 g/cm³",
+      "value_range": "1.52；P>0；未提供测量误差范围",
+      "range_source": "R7土壤参数；当前体积含水率F13不再乘ρb",
+      "dependencies": "真实受压实、结构等影响；用于资料说明或质量含水率换算",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SoilModel"
+    },
+    {
+      "row": "44",
+      "name": "土壤pH 与水矿化度",
+      "value_range": "8.22；0.71g/L；本版固定，仅展示背景值",
+      "range_source": "R7场地信息；不是盐分模型参数集",
+      "dependencies": "本系统只显示，不修正Kc/产量；缺电导率和盐模型不能预测盐害",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SoilModel"
+    },
+    {
+      "row": "45",
+      "name": "地下水埋深 m",
+      "value_range": "R7报告>40；并非精确40",
+      "range_source": "文献下限，不存在已知上限",
+      "dependencies": "支撑CR≈0近似；不是可以无条件用于浅地下水田块的结论",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SoilModel"
+    },
+    {
+      "row": "46",
+      "name": "θinit θsub m³/m³",
+      "value_range": "六区0.255/0.260/0.270/0.245/0.265/0.250；D须[θWP,θFC]",
+      "range_source": "D初始剖面；θsub=各区θinit，非R7实测",
+      "dependencies": "决定初始Dr与根深扩展水量；禁止与论文播前贮水混称",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "47",
+      "name": "θmodel θobs m³/m³",
+      "value_range": "模型[θWP,θFC]；原始观测P[0,θsat]；有噪声可越界但须隔离",
+      "range_source": "模型日末排水约束不等于土壤物理全域",
+      "dependencies": "受雨、灌、ET、DP和观测误差影响；观测超模型域标超适用，不暗中改真值",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "48",
+      "name": "Zr 有效根深 m",
+      "value_range": "D轨迹0.30→1.00；L最大有效根深1.0—1.7；P>0",
+      "range_source": "L为R1表22籽粒玉米最大根深，0.30与增长轨迹是D",
+      "dependencies": "真实受品种、土壤和胁迫影响；本系统由d决定且不回退",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "49",
+      "name": "计划湿润层 m",
+      "value_range": "苗期0.40、拔节0.60、抽雄以后1.00，固定",
+      "range_source": "R7灌溉试验设计；不是根深观测",
+      "dependencies": "只用于文献案例说明；不替换F13的Zr",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "50",
+      "name": "Kc 无量纲",
+      "value_range": "主曲线0.30—1.20、末值0.35；敏感性乘0.9/1/1.1得0.27—1.32",
+      "range_source": "R1表12参考点＋D日期映射；±10%为D实验幅度",
+      "dependencies": "真实受覆盖、湿润、风湿环境和品种影响；本系统只由日期与测试倍率决定",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "51",
+      "name": "pbase 与p 无量纲",
+      "value_range": "pbase=0.55；p∈[0.1,0.8]；当前ETpot≥0时计算上限0.75",
+      "range_source": "R1表22与第8章调整式",
+      "dependencies": "ETpot升高→p降低；0.55不应整季强制替代动态p",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "52",
+      "name": "ETpot ETact mm/d",
+      "value_range": "ETpot≥0；0≤ETact≤min(ETpot,TAW−Dwet)",
+      "range_source": "F12/F21；没有本地观测区间",
+      "dependencies": "ETpot受Kc、ET0；ETact另受土壤状态；不能由植物动画反算",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "53",
+      "name": "TAW RAW mm",
+      "value_range": "主TAW=160Zr，即48—160；RAW=pTAW；数学RAW∈[0.1TAW,0.8TAW]",
+      "range_source": "F13—F14，土壤差值0.16；动态范围非实测统计",
+      "dependencies": "受FC、WP、Zr、ETpot影响；本系统ETpot≥0时RAW≤0.75TAW",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "54",
+      "name": "Dr D0 Dwet Dend mm",
+      "value_range": "均[0,TAW]；每个使用其所属日期的TAW",
+      "range_source": "F15—F22水量状态域",
+      "dependencies": "受历史、根深扩展、入水和ET影响；非法状态停止，不靠clip掩盖",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "55",
+      "name": "ΔDroot mm",
+      "value_range": "0至1000(FC−WP)ΔZr；根深不减",
+      "range_source": "F16且θsub∈[WP,FC]推得",
+      "dependencies": "受新增根深、θsub影响；新增可用土层不是凭空增加降雨",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "56",
+      "name": "Ks 无量纲",
+      "value_range": "[0,1]；湿后不缺水时1",
+      "range_source": "R1式84＋F20湿后离散",
+      "dependencies": "Dwet升高通常使Ks降低；RAW也受当天ET变化",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "57",
+      "name": "I Win DP mm/d",
+      "value_range": "I≥0，Win≥0，DP∈[0,Win]；I设计日上限20",
+      "range_source": "F18—F19数学域，20为设备/调度设计限制",
+      "dependencies": "I由过表量/A/E决定；Win再加雨和CR减RO；DP由可储空间决定",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "58",
+      "name": "RO CR mm/d",
+      "value_range": "RO∈[0,RAIN]；CR≥0；本系统都固定0",
+      "range_source": "R1水量项；零径流是D简化，零毛管是深地下水近似",
+      "dependencies": "受地形、土壤、强度和地下水影响；需要非零时属于扩展模型",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SoilModel"
+    },
+    {
+      "row": "59",
+      "name": "rθ 独立储水残差 mm",
+      "value_range": "数学目标0；D验收\\",
+      "range_source": "rθ\\",
+      "dependencies": "≤10⁻⁶",
+      "editable_source": "浮点数值容差，非田间测量精度",
+      "affects_screen": "受实现、舍入、漏记入水影响；内部double，显示舍入不回写",
+      "module": "否"
+    },
+    {
+      "row": "60",
+      "name": "原分组：设备、推荐和排程",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "61",
+      "name": "E 入根区传输比例",
+      "value_range": "默认0.85；P(0,1]；敏感性0.765/0.85/0.935",
+      "range_source": "D工程假设，无同设备实测依据；±10%为对照设置",
+      "dependencies": "真实受管路与分配损失影响；不含DP，不与显式主管漏水重复扣",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "62",
+      "name": "Q Qactual m³/h",
+      "value_range": "正常60、故障42、停机0；D[0,60]；本版采用模拟器固定额定范围",
+      "range_source": "D规定流量模拟，不是泵曲线",
+      "dependencies": "受泵状态、阀反馈和故障配置影响；Q=0时禁止除法和执行",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "63",
+      "name": "Vmax 每日水源额度 m³",
+      "value_range": "正常600、限水480、应急240、断供0；P≥0",
+      "range_source": "D工况；固定集合用于验收",
+      "dependencies": "受配额事件影响；额度包含主管漏失；已耗水超过新额度即停机告警",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "64",
+      "name": "Hmax 泵运行上限 h",
+      "value_range": "本版正常、限水均10；原8为历史情景，不启用；P[0,24]",
+      "range_source": "D运行窗口06:00起；同时受时钟截止约束",
+      "dependencies": "受运行计划和故障暂停影响；不可把暂停时间当新增窗口",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "65",
+      "name": "β 目标缺水比例",
+      "value_range": "默认0.5；P[0,1]；实验0.3/0.5/0.7",
+      "range_source": "D控制规则，无文献证明0.5最优",
+      "dependencies": "决定Dtarget与独立需水；增大β通常少补水、留下更大缺水",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "66",
+      "name": "τ 预防触发比例",
+      "value_range": "默认0.8；P[0,1]；实验0.7/0.8/0.9；要求β<τ",
+      "range_source": "D排序/阈值法规则",
+      "dependencies": "影响何时进入预防队列；不是p或真实作物胁迫阈值",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "67",
+      "name": "Dtarget Ineed Vneed Hneed",
+      "value_range": "Dtarget∈[0,RAW]；后三者≥0；Hneed仅Q>0有定义",
+      "range_source": "F23—F24，派生只读",
+      "dependencies": "受D0、RAW、β、A、E、Q影响；理论需水不等于获批分配",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "68",
+      "name": "单区每日上限",
+      "value_range": "Hzone≤4h；净入水≤20mm；均为D",
+      "range_source": "D避免长时间独占及单日超量，非土壤入渗能力测定",
+      "dependencies": "受Q、A、E共同约束；两个上限同时校验，不能任选其一",
+      "editable_source": "是",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "69",
+      "name": "候选时间片 min",
+      "value_range": "首片30，后续10；每区0或30+10n，n≥0整数",
+      "range_source": "D离散调度粒度；【证据说明E18】",
+      "dependencies": "受剩余窗口/配额限制；不足首片时不强行凑足；故障收尾可有非整片实际量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "70",
+      "name": "B0 每区目标净水 mm/d",
+      "value_range": "10，受预算和上限约束；固定测试基线",
+      "range_source": "D对照策略，不是当地农民真实制度",
+      "dependencies": "轮换指针由上一日结束区更新；不得用自身策略改变其他基线状态",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "71",
+      "name": "Rj 与ΔR 风险收益",
+      "value_range": "Rj≥0；在Dr≤TAW、p≥0.1时≤9；ΔR正才优先加片",
+      "range_source": "F28自定义指标；归一面积加权不改变当前六区排序",
+      "dependencies": "受三日天气、估计土壤和候选入水影响；不是产量或经济收益",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "72",
+      "name": "单阀与计划版本",
+      "value_range": "open数0或1；version为单调递增整数",
+      "range_source": "D安全互锁和并发契约",
+      "dependencies": "改变天气/设备/配额使未执行计划失效；重复版本命令不得重复计量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "73",
+      "name": "Δts 计量积分步 s",
+      "value_range": "默认1；P>0；最后一步可<1",
+      "range_source": "D执行分辨率；F25单位换算",
+      "dependencies": "由仿真时钟推进，独立于帧率和快进倍率；暂停则0推进",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "74",
+      "name": "主管漏量 Vleak m³",
+      "value_range": "max(0,Vsource−ΣVzone)；≥0；正常0",
+      "range_source": "D计量核算；需同步仪表与误差容限",
+      "dependencies": "影响水源额度但不增加根区I；负差值为计量异常，不算负漏水",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scheduler/Device"
+    },
+    {
+      "row": "75",
+      "name": "原分组：感知、质检和事件",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "76",
+      "name": "探头深度 zi m",
+      "value_range": "主0.10/0.20/0.30/0.50/0.80；必须0<zi≤1",
+      "range_source": "R7实际测量布深；本系统采用相同布深的模拟观测",
+      "dependencies": "影响根区覆盖；不得称已经取得R7的15分钟原始序列",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "77",
+      "name": "代表层边界 bi m",
+      "value_range": "0/0.15/0.25/0.40/0.65/1.00；需严格递增",
+      "range_source": "D按相邻深度中点划分，最后层延至1m",
+      "dependencies": "Δzi是层与[0,Zr]交集长度；根深外探头不参与，最深代表性仍是假设",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "78",
+      "name": "采样周期与陈旧阈值 min",
+      "value_range": "观测模拟采样15；陈旧>30不融合",
+      "range_source": "15参考R7测量协议；30为D质量门槛",
+      "dependencies": "受设备时钟和失联影响；决策取06:00前最近完整批次，不偷用后来数据",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "79",
+      "name": "w 融合权重",
+      "value_range": "默认0.5；P[0,1]；实验0/0.5/1",
+      "range_source": "D估计器规则，无粒子滤波统计最优性",
+      "dependencies": "受配置影响；覆盖不足/质检失败时本次w=0，并记原因",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "80",
+      "name": "θbias θnoise m³/m³",
+      "value_range": "默认bias=0、noise=0；漂移例bias=+0.04；测试σ=0.005",
+      "range_source": "D误差注入，不是采购传感器精度；高斯噪声无有限硬边界",
+      "dependencies": "只作用Observation；超物理域标坏值，不改TruthState",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "81",
+      "name": "日跳变与模型偏差阈值",
+      "value_range": "日跳变>0.05且无雨灌标可疑；\\",
+      "range_source": "观测−预测\\",
+      "dependencies": ">0.03隔离",
+      "editable_source": "D质检阈值，无当地标定；必须可追溯",
+      "affects_screen": "受误差、真实湿润及根深变化影响；只能触发复测，不能证明读数一定错",
+      "module": "否"
+    },
+    {
+      "row": "82",
+      "name": "missing_rate 与seed",
+      "value_range": "缺测率P[0,1]，默认0；seed为非负整数，默认20261123",
+      "range_source": "D复现实验；10种子用20261123…20261132",
+      "dependencies": "噪声/缺测仅由专用随机流生成；三策略共享环境随机序列",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "83",
+      "name": "事件开始 持续 强度",
+      "value_range": "开始d∈[1,N]；持续正整数且不越季末；天气例3天",
+      "range_source": "D事件设定，无真实发生概率",
+      "dependencies": "影响事件驱动表；过期或重复事件拒绝；必须记录原值与新值",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "84",
+      "name": "天气事件值",
+      "value_range": "Tmax/Tmin35/21℃；RHmax/min50/20%；u2=4；Rn=18",
+      "range_source": "【证据说明E19】",
+      "dependencies": "经F01—F14改变需水与阈值；不直接改Kc、根深、阶段或产量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "85",
+      "name": "阀反馈与通信状态",
+      "value_range": "command/feedback为开或关；online为布尔",
+      "range_source": "D状态机；未选定真实设备故障率",
+      "dependencies": "关阀或失联即停止供水；移动站迁移前必须关泵关阀保存状态",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "86",
+      "name": "瞬时漏水告警容差 m³/h",
+      "value_range": "默认2，须持续3个采样步；均为D",
+      "range_source": "D用于避免浮点/小扰动误报，非仪表精度证明",
+      "dependencies": "Qsource−ΣQzone超过容差则停泵；正式设备接入后按计量不确定度重设",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Observation/Event"
+    },
+    {
+      "row": "87",
+      "name": "原分组：展示参数与动画",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "88",
+      "name": "intro camera duration s",
+      "value_range": "进场约5、镜头切换0.8；可跳过；P≥0",
+      "range_source": "D交互节奏，无农学意义",
+      "dependencies": "只影响墙钟呈现；不得推进或改变土壤计算",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "89",
+      "name": "生长混合权重 g",
+      "value_range": "[0,1]，按阶段内日序归一",
+      "range_source": "D五阶段模型之间的视觉插值",
+      "dependencies": "只受日历阶段影响；不是生物量比例，不反向输入Kc",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "90",
+      "name": "风险颜色和卷叶强度",
+      "value_range": "风险<=0正常；0—1映射视觉[0,1]；>1保持最高视觉等级",
+      "range_source": "D展示映射，真实风险数值仍完整显示",
+      "dependencies": "受Dr/RAW风险影响；不表示实测叶水势、不可逆损伤或产量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "91",
+      "name": "快进与跳日",
+      "value_range": "下一日1天；快进7天；目标日1…N",
+      "range_source": "D操作步长",
+      "dependencies": "后台逐日结算；事件可中断；动画省略不能省略数值计算",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "92",
+      "name": "展示长度与帧率目标",
+      "value_range": "短流程6min；首次加载≤15s；重算P95≤2s；平均≥30FPS",
+      "range_source": "D团队验收目标，不是赛规或已测性能",
+      "dependencies": "受机器和资源影响；记录测试PC；这些值不进入农学公式",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "93",
+      "name": "无人机NDVI LAI ET图层",
+      "value_range": "当前无可用像元范围；R9待下载；NDVI数学[−1,1]，LAI≥0",
+      "range_source": "R9是反演数据候选，不是当前核心输入",
+      "dependencies": "受影像、掩膜和反演模型影响；不能凭NDVI线性编造根区水分",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Scene/UI"
+    },
+    {
+      "row": "94",
+      "name": "原分组：指标和实验",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "Report"
+    },
+    {
+      "row": "95",
+      "name": "水源用水与根区有效水 m³",
+      "value_range": "均≥0；水源量≤累计配额；根区量由E与区表求得",
+      "range_source": "F18/F25及计量定义",
+      "dependencies": "受天气、策略、设备与故障影响；漏失必须计水源量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "96",
+      "name": "f_stress 越阈比例",
+      "value_range": "[0,1]；分母NΣA；主N=137",
+      "range_source": "F30日末定义，非实际胁迫小时比例",
+      "dependencies": "由每区每天Dr和RAW决定；对比必须同日期和面积",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "97",
+      "name": "缺水严重程度",
+      "value_range": "Σ日ΣAjRdaily/ΣAj；0—9N为当前模型包络",
+      "range_source": "D指标且Rdaily=max(0,Dr/RAW−1)",
+      "dependencies": "受风险与天数影响；不换算为减产百分比",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "98",
+      "name": "节水率",
+      "value_range": "(VB−VS)/VB；VB>0；≤1，可能为负；VB=0记null",
+      "range_source": "相对差异定义，无保证改善区间",
+      "dependencies": "受两策略实际运行影响；同时报缺水变化，不只报节水",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "99",
+      "name": "执行误差与硬约束",
+      "value_range": "正常计划体积相对误差≤1%；预算/单阀越界0次",
+      "range_source": "D验收容差；计划0时不用相对误差",
+      "dependencies": "由实际过表与批准量比较；故障日偏差单列不伪装达标",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "100",
+      "name": "回归与敏感性方案",
+      "value_range": "6情景×3策略=18个全季算例；另10随机种子；Kc/E/β/τ/w逐项变化",
+      "range_source": "D验收设计，不是已经完成的试验",
+      "dependencies": "一次只改一个因素以解释影响；【证据说明E20】",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "Report"
+    },
+    {
+      "row": "101",
+      "name": "原分组：论文汇总与未取得字段",
+      "value_range": "—",
+      "range_source": "原第12章表头",
+      "dependencies": "分组标识",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SourceRegistry"
+    },
+    {
+      "row": "102",
+      "name": "试验均温与降雨汇总",
+      "value_range": "19.35℃、98.2mm；没有日分布区间",
+      "range_source": "R7试验期间统计；不能直接等同137日窗口汇总",
+      "dependencies": "受实际统计时段和气象影响；不能把它们均匀分摊到每天",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SourceRegistry"
+    },
+    {
+      "row": "103",
+      "name": "EP80灌溉与产量",
+      "value_range": "382.86mm，17086.32kg/ha；为处理汇总点值",
+      "range_source": "R7表1/2；非本项目结果，不给单田置信区间",
+      "dependencies": "受试验灌溉、土壤、品种、管理影响；不能由本模型强制拟合产量",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SourceRegistry"
+    },
+    {
+      "row": "104",
+      "name": "真实天气极值 缺测率",
+      "value_range": "本版不启用实测分布统计；采用表42固定输入",
+      "range_source": "R8目录不足以确定数据行的分布",
+      "dependencies": "读取时段、质检、单位改变会影响统计；不得用合成序列代填",
+      "editable_source": "否",
+      "affects_screen": "是",
+      "module": "SourceRegistry"
+    },
+    {
+      "row": "105",
+      "name": "真实根深 Kc曲线 预报误差分布",
+      "value_range": "本版采用既定根深、Kc与预报误差设计",
+      "range_source": "R7未公开本系统所需完整序列",
+      "dependencies": "本版固定采用表43及既定设计曲线；不计算实测置信区间",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SourceRegistry"
+    },
+    {
+      "row": "106",
+      "name": "泵扬程 管径 压力曲线 功耗",
+      "value_range": "本版关闭；供水采用规定流量，不求解压力功耗",
+      "range_source": "无设备选型/测试依据，不编额定范围",
+      "dependencies": "如果界面显示压力或功耗须标未接入；不能从Q单独得出能耗",
+      "editable_source": "否",
+      "affects_screen": "否",
+      "module": "SourceRegistry"
+    }
+  ]
+}

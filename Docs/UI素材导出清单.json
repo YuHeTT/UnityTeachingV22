@@ -1,0 +1,163 @@
+[
+  {
+    "asset": "Header",
+    "source_id": "B4-101",
+    "layer_index": 11,
+    "layer_name": "标题",
+    "source_bbox": [
+      10,
+      -151,
+      1909,
+      224
+    ],
+    "export_size": [
+      1920,
+      82
+    ],
+    "border_left_bottom_right_top": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "6960d87ac6304aff49e9b4f6e88e1756b5a2950dee59e91c4ffcb1daf0aa519e"
+  },
+  {
+    "asset": "Section",
+    "source_id": "B4-101",
+    "layer_index": 298,
+    "layer_name": "bt 拷贝 5",
+    "source_bbox": [
+      28,
+      78,
+      343,
+      124
+    ],
+    "export_size": [
+      315,
+      46
+    ],
+    "border_left_bottom_right_top": [
+      12,
+      8,
+      100,
+      8
+    ],
+    "sha256": "e8ba2dd312c673dad2cfe12040335cec2a207f0777b4325681246a1951b63b1f"
+  },
+  {
+    "asset": "Panel",
+    "source_id": "B2-038",
+    "layer_index": 51,
+    "layer_name": "框 拷贝 6",
+    "source_bbox": [
+      28,
+      103,
+      592,
+      642
+    ],
+    "export_size": [
+      564,
+      539
+    ],
+    "border_left_bottom_right_top": [
+      88,
+      88,
+      88,
+      88
+    ],
+    "sha256": "2c3c1aa45325e1482d7d2116650f36b402f5a815ea37286210aa7fbf25cc9104"
+  },
+  {
+    "asset": "Detail",
+    "source_id": "B3-075",
+    "layer_index": 330,
+    "layer_name": "图层 4",
+    "source_bbox": [
+      472,
+      462,
+      744,
+      612
+    ],
+    "export_size": [
+      272,
+      150
+    ],
+    "border_left_bottom_right_top": [
+      27,
+      25,
+      27,
+      25
+    ],
+    "sha256": "416dcf2c0ad2e1e2333e980f641b162219b590dfc9dea904db943bfb07753756"
+  },
+  {
+    "asset": "Button",
+    "source_id": "B3-075",
+    "layer_index": 215,
+    "layer_name": "组 8",
+    "source_bbox": [
+      1343,
+      557,
+      1450,
+      598
+    ],
+    "export_size": [
+      107,
+      41
+    ],
+    "border_left_bottom_right_top": [
+      14,
+      10,
+      14,
+      10
+    ],
+    "sha256": "9cd42680d406261ffea034c53846b6cf25ebe7ba34e2d06811d6bfa8b09191ea"
+  },
+  {
+    "asset": "Tile",
+    "source_id": "B4-101",
+    "layer_index": 257,
+    "layer_name": "组 3 拷贝 4",
+    "source_bbox": [
+      552,
+      107,
+      717,
+      198
+    ],
+    "export_size": [
+      165,
+      91
+    ],
+    "border_left_bottom_right_top": [
+      22,
+      18,
+      22,
+      18
+    ],
+    "sha256": "f9507d5534e6ba39b1104e65e116aa259fe76cfbbd978257042af20e058ec4d6"
+  },
+  {
+    "asset": "Banner",
+    "source_id": "B3-083",
+    "layer_index": 178,
+    "layer_name": "形状 1",
+    "source_bbox": [
+      -2,
+      -3,
+      668,
+      80
+    ],
+    "export_size": [
+      670,
+      83
+    ],
+    "border_left_bottom_right_top": [
+      8,
+      8,
+      100,
+      8
+    ],
+    "sha256": "c36e8451fa1dbd50983deab99fc5fc73cb397de5447d014cc8bdd949f25cc51c"
+  }
+]

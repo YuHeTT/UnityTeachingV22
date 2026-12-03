@@ -1,0 +1,135 @@
+# ==============================================================================
+#  FIELD / FLOW · 春玉米灌区移动监测与限水调度 v3.5
+#  Unity 工程 .gitattributes
+#
+#  三个作用：
+#   1. 统一换行：仓库内一律存 LF，工作区也检出 LF（eol=lf）。
+#      Unity 生成的 .unity / .meta / .asset 本来就是 LF；
+#      C# 若一半 CRLF 一半 LF，会让 diff 出现「整文件都改了」的假变更。
+#   2. 声明二进制：被当成文本的二进制（.fbx / .glb / .png / .ttf）会被 Git
+#      改写换行符而损坏，必须显式标 binary。
+#   3. 让场景 / 预制体 / 材质这些 YAML 资源走 Unity 官方智能合并工具
+#      （merge=unityyamlmerge，配置方法见 Docs/版本控制说明.md）。
+# ==============================================================================
+
+# 默认：自动识别文本/二进制；确认是文本的统一存 LF、检出 LF
+* text=auto eol=lf
+
+# ------------------------------------------------------------------------------
+#  Unity 的 YAML 资源（ProjectSettings 里已是 Force Text 序列化，它们都是文本）
+#  写了 merge= 只是「声明用哪个合并器」；某台机器没配也不报错，
+#  Git 会自动退回普通文本合并（冲突时更可能合出坏场景，所以建议都配）。
+# ------------------------------------------------------------------------------
+*.unity              merge=unityyamlmerge
+*.prefab             merge=unityyamlmerge
+*.asset              merge=unityyamlmerge
+*.mat                merge=unityyamlmerge
+*.anim               merge=unityyamlmerge
+*.controller         merge=unityyamlmerge
+*.overrideController merge=unityyamlmerge
+*.physicMaterial     merge=unityyamlmerge
+*.physicsMaterial2D  merge=unityyamlmerge
+*.playable           merge=unityyamlmerge
+*.mask               merge=unityyamlmerge
+*.preset             merge=unityyamlmerge
+*.terrainlayer       merge=unityyamlmerge
+*.mixer              merge=unityyamlmerge
+*.shadervariants     merge=unityyamlmerge
+*.spriteatlas        merge=unityyamlmerge
+*.flare              merge=unityyamlmerge
+*.fontsettings       merge=unityyamlmerge
+*.guiskin            merge=unityyamlmerge
+
+# .meta 是文本，但刻意「不配」智能合并：
+# 两个 .meta 冲突时应该由人看清 GUID 归属再决定，不能自动挑一个。
+*.meta               text eol=lf
+
+# ------------------------------------------------------------------------------
+#  源码与文本
+# ------------------------------------------------------------------------------
+*.cs        text eol=lf diff=csharp
+*.shader    text eol=lf
+*.cginc     text eol=lf
+*.hlsl      text eol=lf
+*.compute   text eol=lf
+*.asmdef    text eol=lf
+*.asmref    text eol=lf
+*.rsp       text eol=lf
+*.json      text eol=lf
+*.xml       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.uxml      text eol=lf
+*.uss       text eol=lf
+*.ps1       text eol=lf
+# Windows 批处理保持在 CRLF：cmd.exe 对 LF-only 的 goto/标签解析不可靠
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+*.editorconfig  text eol=lf
+
+# ------------------------------------------------------------------------------
+#  二进制资源：禁止换行符转换，禁止文本 diff / 合并
+# ------------------------------------------------------------------------------
+# 图片 / 贴图
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.bmp    binary
+*.tga    binary
+*.tif    binary
+*.tiff   binary
+*.psd    binary
+*.exr    binary
+*.hdr    binary
+# 三维模型（迁移旧工程的玉米 / 房车 / 地形 / 机器人时会用到）
+*.fbx    binary
+*.obj    binary
+*.glb    binary
+*.gltf   binary
+*.blend  binary
+*.blend1 binary
+*.dae    binary
+*.3ds    binary
+*.max    binary
+# 音频
+*.wav    binary
+*.mp3    binary
+*.ogg    binary
+*.aif    binary
+# 字体（Chinese.ttf 约 9.5 MB；换 Noto Sans SC 后同样按二进制处理）
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+# 文档（Docs/ 下有 .docx，二进制，不能当文本合并）
+*.docx   binary
+*.doc    binary
+*.xlsx   binary
+*.xls    binary
+*.pptx   binary
+*.pdf    binary
+# 程序与库
+*.dll    binary
+*.exe    binary
+*.so     binary
+*.dylib  binary
+*.a      binary
+*.lib    binary
+*.pdb    binary
+*.mdb    binary
+# 压缩包与影音
+*.zip    binary
+*.7z     binary
+*.rar    binary
+*.unitypackage binary
+*.apk    binary
+*.aab    binary
+*.mp4    binary
+*.mov    binary
+*.webm   binary

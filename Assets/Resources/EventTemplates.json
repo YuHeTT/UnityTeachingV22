@@ -1,0 +1,77 @@
+{
+  "identity": "synthetic_teaching_design",
+  "concurrency": "one_unresolved_event",
+  "events": [
+    {
+      "id": "hot",
+      "name": "干热三日",
+      "trigger": "next_day_start",
+      "duration_days": 3,
+      "fields": {
+        "Tmax_C": 35,
+        "Tmin_C": 21,
+        "RHmax_pct": 50,
+        "RHmin_pct": 20,
+        "u2_m_s": 4,
+        "Rn_MJ_m2_d": 18
+      }
+    },
+    {
+      "id": "quota",
+      "name": "限水三日",
+      "trigger": "next_day_start",
+      "duration_days": 3,
+      "fields": {
+        "daily_quota_m3": 240
+      }
+    },
+    {
+      "id": "pump",
+      "name": "泵降流量",
+      "trigger": "pump_elapsed_seconds",
+      "at": 1800,
+      "fields": {
+        "actual_flow_m3h": 42
+      }
+    },
+    {
+      "id": "valve",
+      "name": "C区阀反馈故障",
+      "trigger": "before_zone_C_open",
+      "fields": {
+        "feedback": "closed",
+        "fault": true
+      }
+    },
+    {
+      "id": "leak",
+      "name": "主管漏水",
+      "trigger": "pump_elapsed_seconds",
+      "at": 1800,
+      "fields": {
+        "leak_m3h": 5,
+        "alarm_delta_m3h": 2,
+        "samples": 3
+      }
+    },
+    {
+      "id": "probe",
+      "name": "A区探头漂移",
+      "trigger": "next_observation",
+      "fields": {
+        "zone": "A",
+        "bias": 0.04,
+        "noise_std": 0
+      }
+    },
+    {
+      "id": "offline",
+      "name": "通信中断",
+      "trigger": "pump_elapsed_seconds",
+      "at": 1800,
+      "fields": {
+        "online": false
+      }
+    }
+  ]
+}
