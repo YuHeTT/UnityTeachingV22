@@ -24,12 +24,35 @@ namespace Irrigation {
   void CloseEquipment(){equipmentOpen=false;if(mascot!=null&&!menuOpen&&!guideOpen)mascot.gameObject.SetActive(true);if(guideOpen&&guideLayer!=null)guideLayer.gameObject.SetActive(true);if(equipmentCamera!=null)equipmentCamera.enabled=false;if(experienceLayer!=null){Clear(experienceLayer);experienceLayer.gameObject.SetActive(false);}if(equipmentPreview!=null)Destroy(equipmentPreview.gameObject);}
   void UpdateEquipmentPreview(){if(equipmentOpen&&equipmentPreview!=null)equipmentPreview.Rotate(0,Time.unscaledDeltaTime*8,0);}
   void Part(Transform parent,string name,Vector3 pos,Vector3 scale,Color color,bool preview){var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=name;o.transform.SetParent(parent,false);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material=Mat(color);if(preview){o.layer=30;Destroy(o.GetComponent<Collider>());}}
+  void SetLayerDeep(Transform t,int layer){t.gameObject.layer=layer;for(int i=0;i<t.childCount;i++)SetLayerDeep(t.GetChild(i),layer);}
   void BuildEquipmentBody(Transform parent,bool air,int type,bool preview){
+   string key=air?(type==0?"巡田无人机":"冠层巡查无人机"):(type==0?"巡检机器人":"检修机器人");
+   if(ArtModels.Exists(key)){
+    float w=air?4.2f:2.4f,h=air?1.5f:1.9f,d=air?4.2f:2.9f;
+    Vector3 center=parent.position+(air?new Vector3(0,.05f,0):new Vector3(0,h*.5f-.5f,0));
+    var holder=ArtModels.Place(parent,key,center,new Vector3(w,h,d),Fit.Footprint);
+    if(holder!=null){
+     holder.name="Body";
+     if(preview)SetLayerDeep(holder.transform,30);
+     return;
+    }
+   }
    if(air){Part(parent,"DroneBody",Vector3.zero,new Vector3(type==0?1.8f:2.5f,.45f,1.2f),white,preview);Part(parent,"Sensor",new Vector3(0,-.4f,-.4f),new Vector3(.55f,.45f,.6f),teal,preview);for(int i=0;i<4;i++){float x=i%2==0?-1.6f:1.6f,z=i/2==0?-1.4f:1.4f;Part(parent,"RotorArm_"+i,new Vector3(x*.5f,0,z*.5f),new Vector3(1.7f,.18f,.25f),blue,preview);Part(parent,"Rotor_"+i,new Vector3(x,.2f,z),new Vector3(1.25f,.12f,.35f),muted,preview);}if(type==1)Part(parent,"SurveyWing",new Vector3(0,.3f,0),new Vector3(5.1f,.15f,.9f),teal,preview);}
    else{Part(parent,"RobotBody",new Vector3(0,.2f,0),new Vector3(2,1.1f,2.4f),type==0?blue:orange,preview);Part(parent,"Head",new Vector3(0,.95f,-.5f),new Vector3(1.2f,.55f,.8f),white,preview);Part(parent,"ScanBar",new Vector3(0,1,-.94f),new Vector3(.85f,.17f,.08f),teal,preview);for(int i=0;i<4;i++)Part(parent,"Wheel_"+i,new Vector3(i%2==0?-1.1f:1.1f,-.25f,i/2==0?-.75f:.75f),new Vector3(.45f,.7f,.65f),bg,preview);if(type==1){Part(parent,"ModuleKit",new Vector3(0,.85f,.8f),new Vector3(1.1f,.45f,.6f),teal,preview);Part(parent,"ServiceArm",new Vector3(1.2f,1.1f,.35f),new Vector3(.28f,1.7f,.28f),white,preview);Part(parent,"ServiceTool",new Vector3(1.2f,1.9f,-.1f),new Vector3(.65f,.25f,1),teal,preview);}}
   }
-  void ApplyEquipmentModels(){if(robot==null||drone==null)return;if(repairRobot==null)repairRobot=Cube("RepairRobot",new Vector3(18,.55f,-6),Vector3.one,orange);if(surveyDrone==null)surveyDrone=Cube("SurveyDrone",new Vector3(19,5,-10),Vector3.one,teal);
-   foreach(var actor in new[]{robot,repairRobot,drone,surveyDrone}){for(int i=actor.childCount-1;i>=0;i--)Destroy(actor.GetChild(i).gameObject);actor.GetComponent<Renderer>().enabled=false;actor.localScale=Vector3.one;bool air=actor==drone||actor==surveyDrone;int kind=actor==repairRobot||actor==surveyDrone?1:0;actor.GetComponent<BoxCollider>().size=air?new Vector3(4.5f,1,4):new Vector3(2.5f,2.5f,2.5f);BuildEquipmentBody(actor,air,kind,false);actor.localScale=Vector3.one*(air?.38f:.6f);}if(!busy)StowFleet();}
+  void ApplyEquipmentModels(){if(robot==null||drone==null)return;
+   if(repairRobot==null)repairRobot=Solid("RepairRobot",new Vector3(18,.55f,-6),new Vector3(2.2f,1.8f,2.2f),robot.parent,.9f);
+   if(surveyDrone==null)surveyDrone=Solid("SurveyDrone",new Vector3(19,5,-10),new Vector3(4.2f,1.4f,4.2f),drone.parent,0);
+   foreach(var actor in new[]{robot,repairRobot,drone,surveyDrone}){
+    for(int i=actor.childCount-1;i>=0;i--)Destroy(actor.GetChild(i).gameObject);
+    actor.localScale=Vector3.one;
+    bool air=actor==drone||actor==surveyDrone;int kind=actor==repairRobot||actor==surveyDrone?1:0;
+    var col=actor.GetComponent<BoxCollider>();
+    if(col!=null){col.size=air?new Vector3(4.2f,1.4f,4.2f):new Vector3(2.2f,1.8f,2.2f);col.center=new Vector3(0,air?0:.9f,0);}
+    BuildEquipmentBody(actor,air,kind,false);
+   }
+   if(!busy)StowFleet();
+  }
   IEnumerator RepairWithRobot(){OpenFaultDesk();yield break;}
 
  }

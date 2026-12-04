@@ -26,7 +26,7 @@ namespace Irrigation {
    mapLabels=Rect(body,"ObjectLabels",0,0,1920,1080);
    var trigger=mapView.gameObject.AddComponent<EventTrigger>();var entry=new EventTrigger.Entry{eventID=EventTriggerType.PointerClick};entry.callback.AddListener(e=>PickWorkbench((PointerEventData)e));trigger.triggers.Add(entry);
    var header=Panel(root,"HUD_Header",0,0,1920,134,Alpha(C("071E32"),.90f));Glass(header);MaterialHeader(header);Label(header,"FIELD / FLOW",28,23,290,35,24,teal);Label(header,"灌区用水管理",30,65,290,23,14,muted);
-   var title=Label(header,"春玉米灌区 · 移动监测与限水调度",420,17,1080,43,32,white);title.alignment=TextAnchor.MiddleCenter;
+   var title=Label(header,"春玉米灌区的限水灌溉与设备运维仿真系统",420,17,1080,43,30,white);title.alignment=TextAnchor.MiddleCenter;
    var caption=Label(header,"查看田块、安排灌溉，并处理设备故障",570,64,780,21,13,muted);caption.alignment=TextAnchor.MiddleCenter;
    Panel(header,"TitleAccent",790,7,340,2,Alpha(teal,.65f));Panel(header,"TitleAccentL",438,65,104,1,line);Panel(header,"TitleAccentR",1378,65,104,1,line);
    hudDate=Label(header,"",1584,24,312,28,19,white);hudDate.alignment=TextAnchor.MiddleRight;hudState=Label(header,"",1540,59,356,23,13,muted);hudState.alignment=TextAnchor.MiddleRight;

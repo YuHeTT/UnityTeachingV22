@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 namespace Irrigation {
  public partial class PrototypeUI : MonoBehaviour {
   public Sim sim; RectTransform root,body,aside,metrics,bottom,overlay,rail; Font font; Camera cam; RenderTexture texture;
-  Transform[] fields=new Transform[6],valves=new Transform[6]; List<Transform> plants=new List<Transform>();Transform station,drone,robot; Material groundMat;
+  Transform[] fields=new Transform[6],valves=new Transform[6];Transform station,drone,robot; Material groundMat;
   Color bg=C("0D1720"),surface=C("15232F"),card=C("1B2E3B"),line=C("2C4351"),muted=C("8CA4B4"),white=C("E9F1F5"),teal=C("46D4BB"),orange=C("F3B66C"),blue=C("69AFF4"),red=C("F17879");
   string[] Tabs={"场景总览","监测与预报","计算详情","灌溉建议","限水排程","设备执行","日终与日志","季末复盘"};
   string[] Steps={"读取任务","认识场景","查看监测","三日计算","独立建议","生成排程","审核批准","执行供水","故障恢复","日终结算","快进复盘","导出重置"};
@@ -208,31 +208,19 @@ namespace Irrigation {
   Material Mat(Color c){var m=new Material(Shader.Find("Standard"));m.color=c;return m;}
   Transform Cube(string name,Vector3 pos,Vector3 scale,Color color,Transform parent=null){var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=name;o.transform.position=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material=Mat(color);if(parent)o.transform.SetParent(parent,true);return o.transform;}
   void BuildWorld(){
-   RenderSettings.ambientLight=new Color(.66f,.75f,.78f);RenderSettings.fog=false;
-   var light=new GameObject("Sun").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.1f;light.transform.rotation=Quaternion.Euler(48,-28,0);light.shadows=LightShadows.Soft;
-   Cube("Environment",new Vector3(0,-.5f,0),new Vector3(47,.8f,32),C("718477"));
-   var fieldRoot=new GameObject("Fields").transform;var agents=new GameObject("Agents").transform;var network=new GameObject("Network").transform;
-   for(int i=0;i<6;i++){
-    Vector3 pos=new Vector3((i%3-1)*11,0,(i/3==0?1:-1)*6);fields[i]=Cube("Field_"+(char)('A'+i),pos,new Vector3(9,.35f,8),C("577A51"),fieldRoot);
-    for(int a=0;a<7;a++)for(int b=0;b<4;b++){var plant=Cube("Corn_"+i,new Vector3(pos.x-3.5f+a*1.15f,.55f,pos.z-2.8f+b*1.7f),new Vector3(.28f,.7f,.28f),C("ABD082"),fieldRoot);plants.Add(plant);}
-    valves[i]=Cube("Valve_"+(char)('A'+i),new Vector3(pos.x+.1f,.6f,0),new Vector3(.8f,.8f,.8f),C("90ADB5"),network);
-    Cube("Branch_"+i,new Vector3(pos.x,.2f,pos.z*.5f),new Vector3(.23f,.23f,6),C("A7C6D2"),network);
-   }
-   Cube("MainPipe",new Vector3(-2,.25f,0),new Vector3(38,.35f,.35f),C("A7C6D2"),network);
-   Cube("Pump",new Vector3(-20,.85f,0),new Vector3(2,1.7f,2),C("4799BC"),network);Cube("SourceMeter",new Vector3(-17.7f,.8f,0),new Vector3(.8f,1,.8f),C("F5D69B"),network);
-   station=Cube("MobileStation",new Vector3(19,1.2f,4),new Vector3(4.5f,2.4f,2.7f),C("DCE5E3"),agents);Cube("StationWindow",new Vector3(19,1.8f,2.61f),new Vector3(2.7f,.7f,.1f),C("3D8F9E"),station);
-   robot=Cube("Robot",new Vector3(16,.55f,-4),new Vector3(1.7f,1.1f,1.5f),C("F4BB71"),agents);
-   drone=Cube("Drone",new Vector3(14,5,-8),new Vector3(2,.3f,1),C("A6D4ED"),agents);
-   // 场景里另有一台 Main Camera 常驻输出到屏幕，保证 Game 视图里始终有相机在渲染；
-   // 这里再创建一台 FieldCamera 专门渲染沙盘到 RenderTexture（显示在右侧/中央的图里）。
-   var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();cam.transform.position=new Vector3(30,35,-35);cam.transform.LookAt(new Vector3(-1,0,0));cam.orthographic=true;cam.orthographicSize=18;cam.backgroundColor=C("233B43");cam.clearFlags=CameraClearFlags.SolidColor;texture=new RenderTexture(1400,650,24);cam.targetTexture=texture;
-   cam.nearClipPlane=.1f;cam.farClipPlane=150;
+   BuildArtWorld();
   }
   void UpdateWorld(){if(sim==null||fields[0]==null)return;
-   for(int i=0;i<6;i++){var z=sim.Zones[i];double alert=sim.Finished?z.actualRaw:z.raw;Color c=sim.Prepared&&z.FiniteD()>alert?C("AB8555"):C("577A51");if(i==selected)c=Color.Lerp(c,C("A6D9A8"),.28f);fields[i].GetComponent<Renderer>().material.color=c;
-    valves[i].GetComponent<Renderer>().material.color=sim.ActiveZone==i&&sim.Running&&!sim.Paused?teal:i==sim.ValveFault?red:C("90ADB5");}
-   float growth=sim.Day<=39?.6f:sim.Day<=62?1.2f:sim.Day<=86?1.8f:sim.Day<=115?2.1f:2.0f;
-   foreach(var p in plants){p.localScale=new Vector3(.28f,growth,.28f);var pos=p.position;pos.y=.18f+growth/2;p.position=pos;p.GetComponent<Renderer>().material.color=sim.Day>115?C("D5BB6D"):C("A3C97B");}
+   int stage=sim.Day<=39?0:sim.Day<=62?1:sim.Day<=86?2:sim.Day<=115?3:4;
+   if(stage!=cornStage)RebuildCorn(stage);
+   for(int i=0;i<6;i++){
+    var z=sim.Zones[i];double alert=sim.Finished?z.actualRaw:z.raw;
+    bool dry=sim.Prepared&&z.FiniteD()>alert;
+    Color c=!sim.Prepared?C("7E9670"):dry?C("C4763F"):C("5E9657");
+    if(i==selected)c=Color.Lerp(c,white,.32f);
+    if(fieldState[i]!=null)fieldState[i].material.color=new Color(c.r,c.g,c.b,sim.Prepared?.2f:.12f);
+    if(valves[i]!=null)ArtModels.Tint(valves[i],sim.ActiveZone==i&&sim.Running&&!sim.Paused?teal:i==sim.ValveFault?red:Color.white);
+   }
   }
   IEnumerator Smoke(){
    yield return new WaitForSeconds(2);Clear(overlay);Capture("01_overview");yield return new WaitForSeconds(1);

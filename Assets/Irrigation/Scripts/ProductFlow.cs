@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -68,7 +68,7 @@ namespace Irrigation {
    }
   }
   void RecoveryAction(){if(sim.WorkOpen)PButton("查看故障工单",OpenFaultDesk);}
-  void ProductAbout(){var p=Modal("关于 FIELD / FLOW",500);Label(p,"春玉米移动监测与限水灌溉 v3.5\n\n天气与观测使用校赛仿真数据。\n三维设备为软件模拟。\n随机事件按会话种子生成，并随运行记录保存。",26,110,980,240,22,white);}
+  void ProductAbout(){var p=Modal("关于 FIELD / FLOW",500);Label(p,"春玉米灌区的限水灌溉与设备运维仿真系统 v3.5\n\n天气与观测使用校赛仿真数据。\n三维设备为软件模拟。\n随机事件按会话种子生成，并随运行记录保存。",26,110,980,240,22,white);}
   void StopConfirm(){PTitle("提前结束供水");PKV("实际已供水",F(sim.DailyZone)+" m³");PKV("未完成供水",F(sim.Zones.Sum(z=>Math.Max(0,z.allocated-z.delivered)))+" m³");PButton("停止供水并按实际量日结",()=>{sim.Stop("人工提前结束供水");if(sim.CloseDay()){Autosave();OpenView("日结");}else detailNote=sim.LastError;},true);PButton("返回供水监控",()=>OpenView("泵站"));}
   void PTable(string[] cells,float[] widths,Color color){float x=22;for(int i=0;i<cells.Length;i++){var t=Label(detailContent,cells[i],x,cy,widths[i]-6,32,16,color);t.alignment=i==0?TextAnchor.MiddleLeft:TextAnchor.MiddleRight;x+=widths[i];}cy+=37;}
  }

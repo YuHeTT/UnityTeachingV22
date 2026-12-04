@@ -9,7 +9,11 @@ namespace Irrigation {
   Vector3 GroundLaunch {get{return new Vector3(station.position.x,.55f,.6f);}}
   Vector3 AirLaunch(Transform actor){var p=DockPoint(actor);p.y=6;return p;}
   Transform BayPart(string name,Vector3 offset,Vector3 size,Color color){return Cube(name,station.position+offset,size,color,station);}
-  void BuildStationBay(){if(stationBayBuilt)return;stationBayBuilt=true;station.GetComponent<Renderer>().enabled=false;station.GetComponent<Collider>().enabled=false;var old=station.Find("StationWindow");if(old!=null){old.gameObject.SetActive(false);Destroy(old.gameObject);}
+  void BuildStationBay(){if(stationBayBuilt)return;stationBayBuilt=true;
+   var sr=station.GetComponent<Renderer>();if(sr!=null)sr.enabled=false;
+   var sc=station.GetComponent<Collider>();if(sc!=null)sc.enabled=true;
+   var old=station.Find("StationWindow");if(old!=null){old.gameObject.SetActive(false);Destroy(old.gameObject);}
+   if(stationHasModel)return;
    BayPart("BayFloor",new Vector3(0,-1.15f,0),new Vector3(4.5f,.16f,2.7f),bg);
    BayPart("BayBack",new Vector3(0,0,1.27f),new Vector3(4.5f,2.4f,.16f),white);
    BayPart("BayLeft",new Vector3(-2.17f,0,0),new Vector3(.16f,2.4f,2.7f),white);
@@ -21,7 +25,13 @@ namespace Irrigation {
    roofDoors=new[]{BayPart("RoofDoorL",new Vector3(-1.125f,1.25f,0),new Vector3(2.25f,.16f,2.7f),C("C9D8DC")),BayPart("RoofDoorR",new Vector3(1.125f,1.25f,0),new Vector3(2.25f,.16f,2.7f),C("C9D8DC"))};
    bayClosed=new[]{bayDoors[0].position,bayDoors[1].position};roofClosed=new[]{roofDoors[0].position,roofDoors[1].position};
   }
-  void HatchPose(float t,bool ground,bool air){for(int i=0;i<2;i++){float sign=i==0?-1:1;if(ground)bayDoors[i].position=bayClosed[i]+Vector3.right*sign*2.05f*t;if(air)roofDoors[i].position=roofClosed[i]+Vector3.right*sign*2.05f*t;}}
+  void HatchPose(float t,bool ground,bool air){
+   if(stationHasModel){
+    if(ground)for(int i=0;i<2;i++)if(bayPivots[i]!=null)bayPivots[i].localRotation=bayHinge[i]*Quaternion.Euler(0,(i==0?1:-1)*100f*t,0);
+    if(air)for(int i=0;i<2;i++)if(roofPivots[i]!=null)roofPivots[i].localRotation=roofHinge[i]*Quaternion.Euler((i==0?1:-1)*95f*t,0,0);
+    return;
+   }
+   for(int i=0;i<2;i++){float sign=i==0?-1:1;if(ground)bayDoors[i].position=bayClosed[i]+Vector3.right*sign*2.05f*t;if(air)roofDoors[i].position=roofClosed[i]+Vector3.right*sign*2.05f*t;}}
   IEnumerator Hatch(bool open,bool ground,bool air){float elapsed=0;while(elapsed<.45f){elapsed+=AnimationDelta;float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/.45f));HatchPose(open?t:1-t,ground,air);yield return null;}HatchPose(open?1:0,ground,air);}
   void Stow(Transform actor){if(actor==null)return;actor.position=DockPoint(actor);actor.rotation=Quaternion.identity;actor.gameObject.SetActive(false);}
   void StowFleet(){BuildStationBay();foreach(var actor in new[]{robot,repairRobot,drone,surveyDrone})Stow(actor);HatchPose(0,true,true);groundMission=airMission=null;activeRobotKind=activeDroneKind=-1;}
