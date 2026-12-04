@@ -42,22 +42,57 @@ namespace Irrigation {
    return m;
   }
 
+  // 程序生成的草地贴图：低对比度噪声，Mirror 平铺无接缝，避免图集贴图被拉成棋盘
+  Texture2D GrassTexture(){
+   const int S=256;
+   var t=new Texture2D(S,S,TextureFormat.RGBA32,true);
+   t.wrapMode=TextureWrapMode.Mirror;t.filterMode=FilterMode.Trilinear;t.anisoLevel=4;
+   var px=new Color[S*S];
+   Color dark=new Color(.23f,.31f,.17f),mid=new Color(.30f,.40f,.21f),light=new Color(.39f,.46f,.25f);
+   for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+    float n=Mathf.PerlinNoise(x*.055f,y*.055f)*.55f+Mathf.PerlinNoise(x*.17f+13f,y*.17f+7f)*.30f+Mathf.PerlinNoise(x*.42f+3f,y*.42f+29f)*.15f;
+    Color c=n<.5f?Color.Lerp(dark,mid,n*2f):Color.Lerp(mid,light,(n-.5f)*2f);
+    float speck=Mathf.PerlinNoise(x*.85f+41f,y*.85f+17f);
+    if(speck>.74f)c*=Mathf.Lerp(.86f,1f,(speck-.74f)/.26f);
+    px[y*S+x]=c;
+   }
+   t.SetPixels(px);t.Apply();
+   return t;
+  }
   void BuildArtWorld(){
    RenderSettings.ambientLight=new Color(.66f,.75f,.78f);
    RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-   RenderSettings.fog=false;
+   RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Exponential;RenderSettings.fogDensity=.0035f;RenderSettings.fogColor=new Color(.62f,.68f,.66f);
    var light=new GameObject("Sun").AddComponent<Light>();
    light.type=LightType.Directional;light.intensity=1.25f;light.color=new Color(1f,.955f,.88f);
    light.transform.rotation=Quaternion.Euler(46,-32,0);light.shadows=LightShadows.Soft;
 
    var world=new GameObject("World").transform;
 
-   // 场地：整块近处平地地形铺底（单块不会有拼接缝），后侧低山收边
-   var ground=Node("Environment",new Vector3(0,-.5f,0),world);
-   var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,.4f,0);gcol.size=new Vector3(52,1.2f,34);
-   Model(ground,"近处平地地形",new Vector3(0,0,0),new Vector3(52,1.5f,34),Fit.Stretch);
-   var hills=Node("FarHills",new Vector3(0,0,22),world);
-   Model(hills,"远处低山地形",new Vector3(0,2.6f,24),new Vector3(78,10f,20),Fit.Stretch);
+   // 场地：均匀草地平面（贴图平铺），不再用地形模型拉伸——避免出现一条条斜向“空地”
+   var ground=Node("Environment",new Vector3(0,0,0),world);
+   var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,-.25f,0);gcol.size=new Vector3(56,.5f,40);
+   var grass=GameObject.CreatePrimitive(PrimitiveType.Plane);
+   grass.name="GrassGround";grass.transform.SetParent(ground,false);
+   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(9f,1,7f);
+   var gm=new Material(Shader.Find("Standard"));
+   gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(6,5);
+   gm.color=new Color(.92f,1f,.88f);gm.SetFloat("_Glossiness",0f);
+   var gmr=grass.GetComponent<MeshRenderer>();gmr.material=gm;gmr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   // 远景用树带收边，避免一块发白的山体贴图
+   // 田块之间的走廊铺成土路，避免出现长条空草地
+   var roadRoot=Node("Roads",new Vector3(0,0,0),world);
+   var road=GameObject.CreatePrimitive(PrimitiveType.Cube);
+   road.name="FieldRoad";road.transform.SetParent(roadRoot,false);
+   road.transform.position=new Vector3(-2,.03f,0);road.transform.localScale=new Vector3(41,.06f,2.6f);
+   var rm=new Material(Shader.Find("Standard"));rm.color=new Color(.63f,.56f,.44f);rm.SetFloat("_Glossiness",0f);
+   var rmr=road.GetComponent<MeshRenderer>();rmr.material=rm;rmr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   Destroy(road.GetComponent<Collider>());
+   var roadWest=GameObject.CreatePrimitive(PrimitiveType.Cube);
+   roadWest.name="PumpRoad";roadWest.transform.SetParent(roadRoot,false);
+   roadWest.transform.position=new Vector3(-19.6f,.03f,-6f);roadWest.transform.localScale=new Vector3(2.6f,.06f,14f);
+   roadWest.GetComponent<MeshRenderer>().material=rm;roadWest.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   Destroy(roadWest.GetComponent<Collider>());
    var fieldRoot=new GameObject("Fields").transform;
    var agents=new GameObject("Agents").transform;
    var network=new GameObject("Network").transform;
@@ -151,7 +186,8 @@ namespace Irrigation {
     new Vector3(18,15.5f),new Vector3(22,16),
     new Vector3(-23,8),new Vector3(-23,2),new Vector3(-22,-5),new Vector3(-23,-11),
     new Vector3(23,9),new Vector3(23,3),new Vector3(22,-4),new Vector3(23,-10),
-    new Vector3(-16,12),new Vector3(16,12)};
+    new Vector3(-16,12),new Vector3(16,12),
+    new Vector3(-26,20),new Vector3(-20,21),new Vector3(-14,20.5f),new Vector3(-8,21.5f),new Vector3(-2,20),new Vector3(4,21.5f),new Vector3(10,20),new Vector3(16,21),new Vector3(22,20.5f),new Vector3(27,20)};
    for(int i=0;i<trees.Length;i++){
     var p=new Vector3(trees[i].x,.1f,trees[i].y);
     float h=3.6f+((i*37)%7)*.35f;
