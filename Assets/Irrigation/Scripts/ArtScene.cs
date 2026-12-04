@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace Irrigation {
@@ -45,21 +47,17 @@ namespace Irrigation {
    RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
    RenderSettings.fog=false;
    var light=new GameObject("Sun").AddComponent<Light>();
-   light.type=LightType.Directional;light.intensity=1.15f;light.color=new Color(1f,.965f,.9f);
+   light.type=LightType.Directional;light.intensity=1.25f;light.color=new Color(1f,.955f,.88f);
    light.transform.rotation=Quaternion.Euler(46,-32,0);light.shadows=LightShadows.Soft;
 
    var world=new GameObject("World").transform;
 
-   // 场地：近处平地地形作底座，后面一排低山作远景，两侧缓丘收边
+   // 场地：整块近处平地地形铺底（单块不会有拼接缝），后侧低山收边
    var ground=Node("Environment",new Vector3(0,-.5f,0),world);
-   var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,.4f,0);gcol.size=new Vector3(47,.8f,32);
-   Model(ground,"近处平地地形",new Vector3(0,0,0),new Vector3(47,1.6f,32),Fit.Stretch);
-   var hills=Node("FarHills",new Vector3(0,0,25),world);
-   Model(hills,"远处低山地形",new Vector3(0,2.2f,25),new Vector3(66,9f,20),Fit.Stretch);
-   var banks=Node("Banks",new Vector3(0,0,0),world);
-   Model(banks,"缓丘地形",new Vector3(-25,0,12),new Vector3(12,3.2f,12),Fit.Stretch);
-   Model(banks,"缓丘地形",new Vector3(25,0,12),new Vector3(12,3.2f,12),Fit.Stretch);
-
+   var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,.4f,0);gcol.size=new Vector3(52,1.2f,34);
+   Model(ground,"近处平地地形",new Vector3(0,0,0),new Vector3(52,1.5f,34),Fit.Stretch);
+   var hills=Node("FarHills",new Vector3(0,0,22),world);
+   Model(hills,"远处低山地形",new Vector3(0,2.6f,24),new Vector3(78,10f,20),Fit.Stretch);
    var fieldRoot=new GameObject("Fields").transform;
    var agents=new GameObject("Agents").transform;
    var network=new GameObject("Network").transform;
@@ -69,6 +67,7 @@ namespace Irrigation {
     var field=Solid("Field_"+(char)('A'+i),pos,new Vector3(9,.45f,8),fieldRoot,0);
     fields[i]=field;
     Model(field,"田地土壤与田垄",new Vector3(pos.x,0.22f,pos.z),new Vector3(9,0.44f,8),Fit.Stretch);
+    ArtModels.Tint(field,new Color(.78f,.70f,.60f,1f));
     // 状态覆盖层：缺水偏橙、正常偏绿、未巡检灰绿（半透明，铺在垄面上方）
     var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);
     quad.name="FieldState";
@@ -90,7 +89,7 @@ namespace Irrigation {
    }
 
    var mainPipe=Solid("MainPipe",new Vector3(-2,.3f,0),new Vector3(38,.5f,.5f),network,0);
-   Model(mainPipe,"主管直管",new Vector3(-2,.3f,0),new Vector3(38,.5f,.5f),Fit.Stretch,90);
+   Model(mainPipe,"主管直管",new Vector3(-2,.22f,0),new Vector3(30,.25f,.25f),Fit.Stretch,90);
 
    // 泵站：井 + 泵 + 过滤器 + 控制柜 + 接入组件 + 两块表
    var pad=Solid("PumpPad",new Vector3(-20.5f,.05f,0),new Vector3(7,.1f,5.5f),network,0);
@@ -144,24 +143,34 @@ namespace Irrigation {
    accessPoint=Cube("MonitoringAccessPoint",Vector3.zero,new Vector3(2.5f,.1f,2.5f),teal);
    accessPoint.gameObject.SetActive(false);
 
-   // 周边植被，避免遮挡田块
-   Vector3[] trees={new Vector3(-25,-2),new Vector3(-25,9),new Vector3(24,15),new Vector3(11,17),new Vector3(-11,17),new Vector3(25,-9),new Vector3(9,-15),new Vector3(-9,-15),new Vector3(-25,-13),new Vector3(25,9),new Vector3(-16,15),new Vector3(16,15)};
+   // 周边植被：树线 + 灌木 + 草丛，都放在田块外圈、镜头能看到的位置
    var flora=new GameObject("Flora").transform;
+   Vector3[] trees=new Vector3[]{
+    new Vector3(-22,15),new Vector3(-18,16.5f),new Vector3(-14,15.5f),new Vector3(-10,17),new Vector3(-6,15.5f),
+    new Vector3(-2,16.5f),new Vector3(2,15.5f),new Vector3(6,17),new Vector3(10,15.5f),new Vector3(14,16.5f),
+    new Vector3(18,15.5f),new Vector3(22,16),
+    new Vector3(-23,8),new Vector3(-23,2),new Vector3(-22,-5),new Vector3(-23,-11),
+    new Vector3(23,9),new Vector3(23,3),new Vector3(22,-4),new Vector3(23,-10),
+    new Vector3(-16,12),new Vector3(16,12)};
    for(int i=0;i<trees.Length;i++){
     var p=new Vector3(trees[i].x,.1f,trees[i].y);
-    var t=Solid("Tree_"+i,p,new Vector3(2.6f,4.2f,2.6f),flora,0);
-    Model(t,"落叶阔叶树",new Vector3(p.x,2.1f,p.z),new Vector3(2.6f,4.2f,2.6f),Fit.Height,(i*53)%360);
+    float h=3.6f+((i*37)%7)*.35f;
+    var t=Solid("Tree_"+i,p,new Vector3(h*.62f,h,h*.62f),flora,0);
+    Model(t,"落叶阔叶树",new Vector3(p.x,h*.5f,p.z),new Vector3(h*.62f,h,h*.62f),Fit.Height,(i*53)%360);
    }
-   Vector3[] bushes={new Vector3(-14,13),new Vector3(-4,14),new Vector3(6,14),new Vector3(15,12),new Vector3(22,2),new Vector3(-22,-6),new Vector3(13,-12),new Vector3(3,-13)};
+   Vector3[] bushes=new Vector3[]{
+    new Vector3(-14,12.5f),new Vector3(-4,13),new Vector3(6,12.8f),new Vector3(15,12.5f),new Vector3(21,5),
+    new Vector3(-21,5),new Vector3(-21,-8),new Vector3(21,-8),new Vector3(12,-13),new Vector3(0,-13.5f),
+    new Vector3(-11,-13),new Vector3(-19,-14)};
    for(int i=0;i<bushes.Length;i++){
     var p=new Vector3(bushes[i].x,.1f,bushes[i].y);
     var b=Solid("Bush_"+i,p,new Vector3(1.6f,1.2f,1.6f),flora,0);
     Model(b,"低矮灌木",new Vector3(p.x,.6f,p.z),new Vector3(1.6f,1.2f,1.6f),Fit.Height,(i*67)%360);
    }
-   for(int i=0;i<10;i++){
-    var p=new Vector3(-24+i*5.2f,.1f,-11.5f);
-    var g=Solid("Grass_"+i,p,new Vector3(1.4f,.7f,1.4f),flora,0);
-    Model(g,"细叶草丛",new Vector3(p.x,.35f,p.z),new Vector3(1.4f,.7f,1.4f),Fit.Height,(i*29)%360);
+   for(int i=0;i<12;i++){
+    var p=new Vector3(-22+i*4f,.1f,-15.5f);
+    var g=Solid("Grass_"+i,p,new Vector3(1.4f,.8f,1.4f),flora,0);
+    Model(g,"细叶草丛",new Vector3(p.x,.4f,p.z),new Vector3(1.4f,.8f,1.4f),Fit.Height,(i*29)%360);
    }
 
    // 沙盘相机
@@ -185,8 +194,8 @@ namespace Irrigation {
    for(int i=0;i<6;i++){
     if(fields[i]==null)continue;
     Vector3 p=fields[i].position;
-    for(int a=0;a<8;a++)for(int b=0;b<4;b++){
-     Vector3 pos=new Vector3(p.x-3.5f+a*1.0f,.5f,p.z-2.9f+b*1.93f);
+    for(int a=0;a<10;a++)for(int b=0;b<5;b++){
+     Vector3 pos=new Vector3(p.x-3.8f+a*0.84f,.5f,p.z-3.0f+b*1.5f);
      var holder=ArtModels.Place(fields[i],key,new Vector3(pos.x,.5f+h*.5f,pos.z),new Vector3(1,h,1),Fit.Height,(a*37+b*61)%360);
      if(holder==null)continue;
      holder.name="Corn_"+i;
