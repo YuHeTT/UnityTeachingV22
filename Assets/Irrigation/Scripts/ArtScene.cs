@@ -59,6 +59,20 @@ namespace Irrigation {
    t.SetPixels(px);t.Apply();
    return t;
   }
+  // 沿两点铺一段圆柱管（模型管道只有 2 米长，直接拉伸会变成细长片，所以用圆柱体表达管径）
+  Transform PipeRun(Transform parent,string name,Vector3 from,Vector3 to,float diameter,Color color){
+   var go=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+   go.name=name;go.transform.SetParent(parent,false);
+   Vector3 dir=to-from;float len=Mathf.Max(.01f,dir.magnitude);
+   go.transform.position=(from+to)*.5f;
+   go.transform.up=dir.normalized;
+   go.transform.localScale=new Vector3(diameter,len*.5f,diameter);
+   var m=new Material(Shader.Find("Standard"));
+   m.color=color;m.SetFloat("_Glossiness",.5f);m.SetFloat("_Metallic",.45f);
+   go.GetComponent<MeshRenderer>().material=m;
+   var c=go.GetComponent<Collider>();if(c!=null)Destroy(c);
+   return go.transform;
+  }
   void BuildArtWorld(){
    RenderSettings.ambientLight=new Color(.66f,.75f,.78f);
    RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
@@ -74,9 +88,9 @@ namespace Irrigation {
    var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,-.25f,0);gcol.size=new Vector3(56,.5f,40);
    var grass=GameObject.CreatePrimitive(PrimitiveType.Plane);
    grass.name="GrassGround";grass.transform.SetParent(ground,false);
-   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(9f,1,7f);
+   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(16f,1,14f);
    var gm=new Material(Shader.Find("Standard"));
-   gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(6,5);
+   gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(11,10);
    gm.color=new Color(.92f,1f,.88f);gm.SetFloat("_Glossiness",0f);
    var gmr=grass.GetComponent<MeshRenderer>();gmr.material=gm;gmr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    // 远景用树带收边，避免一块发白的山体贴图
@@ -120,11 +134,11 @@ namespace Irrigation {
     valves[i]=Solid("Valve_"+(char)('A'+i),new Vector3(pos.x+.1f,.8f,0),new Vector3(1.4f,1.6f,1.4f),network,0);
     Model(valves[i],"电动分区阀",new Vector3(pos.x+.1f,.8f,0),new Vector3(1.4f,1.6f,1.4f),Fit.Footprint,(i*37)%360);
     var branch=Solid("Branch_"+i,new Vector3(pos.x,.25f,pos.z*.5f),new Vector3(.4f,.4f,6),network,0);
-    Model(branch,"支管直管",new Vector3(pos.x,.25f,pos.z*.5f),new Vector3(.4f,.4f,6),Fit.Stretch);
+    PipeRun(network,"BranchBody_"+i,new Vector3(pos.x,.24f,0),new Vector3(pos.x,.24f,pos.z>0?pos.z-3f:pos.z+3f),.26f,new Color(.40f,.44f,.47f));
    }
 
    var mainPipe=Solid("MainPipe",new Vector3(-2,.3f,0),new Vector3(38,.5f,.5f),network,0);
-   Model(mainPipe,"主管直管",new Vector3(-2,.22f,0),new Vector3(30,.25f,.25f),Fit.Stretch,90);
+   PipeRun(network,"MainPipeBody",new Vector3(-21,.28f,0),new Vector3(17,.28f,0),.36f,new Color(.36f,.40f,.43f));
 
    // 泵站：井 + 泵 + 过滤器 + 控制柜 + 接入组件 + 两块表
    var pad=Solid("PumpPad",new Vector3(-20.5f,.05f,0),new Vector3(7,.1f,5.5f),network,0);
@@ -211,10 +225,12 @@ namespace Irrigation {
 
    // 沙盘相机
    var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();
-   cam.transform.position=new Vector3(30,35,-35);cam.transform.LookAt(new Vector3(-1,0,0));
-   cam.orthographic=true;cam.orthographicSize=18;cam.backgroundColor=C("233B43");cam.clearFlags=CameraClearFlags.SolidColor;
+   // 透视沙盘：45 米外、32° 垂直视场、俯角约 37°，与参考图的取景比例接近
+   cam.orthographic=false;cam.fieldOfView=36f;
+   cam.transform.position=new Vector3(23f,27f,-27f);cam.transform.LookAt(new Vector3(-1,0,0));
+   cam.backgroundColor=C("233B43");cam.clearFlags=CameraClearFlags.SolidColor;
    texture=new RenderTexture(1400,650,24);cam.targetTexture=texture;
-   cam.nearClipPlane=.1f;cam.farClipPlane=150;
+   cam.nearClipPlane=.1f;cam.farClipPlane=220;
   }
 
   // 玉米按生育期整体换模型（阶段变化很少，重建成本可接受）

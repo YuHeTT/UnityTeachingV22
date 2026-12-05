@@ -14,7 +14,9 @@ namespace Irrigation {
    if(mapView==null||busy||Math.Abs(Input.mouseScrollDelta.y)<.01)return;
    var pointer=new PointerEventData(EventSystem.current){position=Input.mousePosition};var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
    if(hits.Count==0||!hits[0].gameObject.transform.IsChildOf(mapView)&&hits[0].gameObject!=mapView.gameObject)return;
-   cam.orthographicSize=Mathf.Clamp(cam.orthographicSize-Input.mouseScrollDelta.y,17,29);Refresh();
+   if(cam.orthographic)cam.orthographicSize=Mathf.Clamp(cam.orthographicSize-Input.mouseScrollDelta.y,17,29);
+   else cam.fieldOfView=Mathf.Clamp(cam.fieldOfView-Input.mouseScrollDelta.y*1.8f,22f,46f);
+   Refresh();
   }
   IEnumerator RunNoiseStudy(){
    if(busy)yield break;busy=true;var lines=new List<string>{"seed,strategy,water_m3,risk_fraction,severity"};var water=new List<double>();var risk=new List<double>();

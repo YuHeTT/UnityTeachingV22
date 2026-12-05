@@ -6,7 +6,16 @@ namespace Irrigation {
  public partial class PrototypeUI {
   float menuCameraSize;
   Text WelcomeText(Transform parent,string text,float x,float y,float width,float height,int size,Color color){var label=Label(parent,text,x,y,width,height,size,color);label.lineSpacing=1.18f;return label;}
-  void FrameWelcomeScene(){cam.orthographicSize=26;var focus=cam.WorldToViewportPoint(Vector3.zero);cam.transform.position-=cam.transform.right*((.67f-focus.x)*2*cam.orthographicSize*cam.aspect)+cam.transform.up*((.54f-focus.y)*2*cam.orthographicSize);}
+  void FrameWelcomeScene(){
+   if(cam.orthographic)cam.orthographicSize=26;else cam.transform.position-=cam.transform.forward*4f;
+   // 透视下平移相机与投影非线性，迭代几次把世界原点对到指定视口位置
+   for(int k=0;k<4;k++){
+    float dist=Mathf.Abs(Vector3.Dot(Vector3.zero-cam.transform.position,cam.transform.forward));
+    float halfH=cam.orthographic?cam.orthographicSize:Mathf.Max(1f,dist)*Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f);
+    var focus=cam.WorldToViewportPoint(Vector3.zero);
+    cam.transform.position-=cam.transform.right*((.66f-focus.x)*2*halfH*cam.aspect)+cam.transform.up*((.52f-focus.y)*2*halfH);
+   }
+  }
   Button WelcomeButton(string name,string title,string note,float x,float y,float width,float height,Action action,bool primary=false,bool enabled=true){var b=Button(menuLayer,"",x,y,width,height,action,primary,enabled);b.name=name;WelcomeText(b.transform,title,18,8,width-48,32,primary?25:21,white);WelcomeText(b.transform,note,19,43,width-42,23,15,muted);return b;}
   // 主菜单的两个信息页：项目简介 / 背景问题（文字取自《修改点》）
   void ShowMenuInfo(string title,string[] paragraphs){
