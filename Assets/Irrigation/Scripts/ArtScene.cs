@@ -249,6 +249,7 @@ namespace Irrigation {
       if(agents!=null&&r.transform.IsChildOf(agents))continue;
       r.enabled=false;
      }
+     StaticBatchingUtility.Combine(root.gameObject);
      Debug.Log("[Art] 总装整体接入完成");
     }
    }catch(Exception e){Debug.Log("[Art] 总装接入失败: "+e.Message);}

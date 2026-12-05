@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -58,6 +58,8 @@ namespace Irrigation {
   public static double Raw(int day,WeatherDay w){return Clamp(.55+.04*(5-CropKc(day)*ReferenceET(w)),.1,.8)*1000*(FC-WP)*RootDepth(day);}
   public WeatherDay Actual(int day){var w=Data.weather[day-1].Copy();if(Hot&&day<=HotUntil){var f=Catalog().events.First(e=>e.id=="hot").fields;w.Tmax_C=f.Tmax_C;w.Tmin_C=f.Tmin_C;w.RHmax_pct=f.RHmax_pct;w.RHmin_pct=f.RHmin_pct;w.u2_m_s=f.u2_m_s;w.Rn_MJ_m2_d=f.Rn_MJ_m2_d;}return w;}
   public WeatherDay ForecastFor(int day,int valid){
+   if(Data==null||Data.weather==null||Data.forecasts==null)return null;
+   if(day<1||valid<1||day>Data.weather.Length||valid>Data.weather.Length)return null;
    string issued=Data.weather[day-1].date,target=Data.weather[valid-1].date;
    var f=Data.forecasts.Where(x=>x.valid_date==target&&String.CompareOrdinal(x.issued_at,issued)<=0).OrderByDescending(x=>x.issued_at).FirstOrDefault();
    if(f==null||!ValidWeather(f))return null;var w=f.Copy();if(BaselineNoMiss&&valid==71)w.rain_mm=0;if(DryForecast&&valid==day)w.rain_mm=10;return w;

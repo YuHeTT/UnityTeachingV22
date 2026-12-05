@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -35,7 +35,7 @@ namespace Irrigation {
   public string EventName(){var e=Catalog().events.FirstOrDefault(x=>x.id==EventKey);return e==null?"无事件":e.name;}
   public double EventAt(){var e=Catalog().events.FirstOrDefault(x=>x.id==EventKey);return e==null?double.PositiveInfinity:RandomEventOwned?RandomFaultAtSeconds:e.at;}
   public static double EventNumber(string key,string field){var e=Catalog().events.First(x=>x.id==key);return (double)typeof(EventFields).GetField(field).GetValue(e.fields);}
-  public WeatherDay DecisionWeather(){var f=ForecastFor(Day,Day);if(f!=null)return f;if(Day==1)return new WeatherDay{date=Data.weather[0].date,source="设计启动参考，非今日实际",Tmax_C=24,Tmin_C=10,RHmax_pct=70,RHmin_pct=35,u2_m_s=2.32,Rn_MJ_m2_d=9,rain_mm=0};return Data.weather[Day-2].Copy();}
+  public WeatherDay DecisionWeather(){var f=ForecastFor(Day,Day);if(f!=null)return f;if(Day==1)return new WeatherDay{date=(Data!=null&&Data.weather!=null&&Data.weather.Length>0)?Data.weather[0].date:"",source="设计启动参考，非今日实际",Tmax_C=24,Tmin_C=10,RHmax_pct=70,RHmin_pct=35,u2_m_s=2.32,Rn_MJ_m2_d=9,rain_mm=0};return (Data!=null&&Data.weather!=null&&Data.weather.Length>0)?Data.weather[Math.Max(0,Day-2)].Copy():null;}
   public WeatherDay VisibleWeather(){return Finished?Today:DecisionWeather();}
   public void Stop(string reason){CloseValves();Running=false;ActiveZone=-1;Status=reason;}
   public void Pause(){Paused=!Paused;if(Paused){CloseValves();ActiveZone=-1;}Status=Paused?"执行暂停 · 泵阀关闭":"正在执行";}
