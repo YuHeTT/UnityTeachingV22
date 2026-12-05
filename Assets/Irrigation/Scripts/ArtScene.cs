@@ -73,12 +73,21 @@ namespace Irrigation {
    var c=go.GetComponent<Collider>();if(c!=null)Destroy(c);
    return go.transform;
   }
+ 
   void BuildArtWorld(){
-   RenderSettings.ambientLight=new Color(.66f,.75f,.78f);
-   RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-   RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Exponential;RenderSettings.fogDensity=.0035f;RenderSettings.fogColor=new Color(.62f,.68f,.66f);
+    // 天空盒 / 环境光 / 雾：与美术参考场景（完整灌区.unity）保持一致
+    var skyMat=Resources.Load<Material>("Art/MAT_EnvironmentSky");
+    if(skyMat!=null)RenderSettings.skybox=skyMat;
+    RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
+    RenderSettings.ambientSkyColor=new Color(.68f,.73f,.80f);
+    RenderSettings.ambientEquatorColor=new Color(.42f,.46f,.40f);
+    RenderSettings.ambientGroundColor=new Color(.24f,.22f,.17f);
+    RenderSettings.ambientIntensity=1f;
+    RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;
+    RenderSettings.fogStartDistance=90f;RenderSettings.fogEndDistance=290f;
+    RenderSettings.fogColor=new Color(.66f,.73f,.74f);
    var light=new GameObject("Sun").AddComponent<Light>();
-   light.type=LightType.Directional;light.intensity=1.25f;light.color=new Color(1f,.955f,.88f);
+   light.type=LightType.Directional;light.intensity=.95f;light.color=new Color(1f,.96f,.9f);
    light.transform.rotation=Quaternion.Euler(46,-32,0);light.shadows=LightShadows.Soft;
 
    var world=new GameObject("World").transform;
@@ -88,9 +97,9 @@ namespace Irrigation {
    var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,-.25f,0);gcol.size=new Vector3(56,.5f,40);
    var grass=GameObject.CreatePrimitive(PrimitiveType.Plane);
    grass.name="GrassGround";grass.transform.SetParent(ground,false);
-   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(16f,1,14f);
+   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(60f,1,60f);
    var gm=new Material(Shader.Find("Standard"));
-   gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(11,10);
+   gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(42,42);
    gm.color=new Color(.92f,1f,.88f);gm.SetFloat("_Glossiness",0f);
    var gmr=grass.GetComponent<MeshRenderer>();gmr.material=gm;gmr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    // 远景用树带收边，避免一块发白的山体贴图
@@ -215,7 +224,7 @@ namespace Irrigation {
    for(int i=0;i<bushes.Length;i++){
     var p=new Vector3(bushes[i].x,.1f,bushes[i].y);
     var b=Solid("Bush_"+i,p,new Vector3(1.6f,1.2f,1.6f),flora,0);
-    Model(b,"低矮灌木",new Vector3(p.x,.6f,p.z),new Vector3(1.6f,1.2f,1.6f),Fit.Height,(i*67)%360);
+   // 透视沙盘：约 53 米外、44° 垂直视场，机位与美术参考场景同侧
    }
    for(int i=0;i<12;i++){
     var p=new Vector3(-22+i*4f,.1f,-15.5f);
@@ -226,9 +235,9 @@ namespace Irrigation {
    // 沙盘相机
    var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();
    // 透视沙盘：45 米外、32° 垂直视场、俯角约 37°，与参考图的取景比例接近
-   cam.orthographic=false;cam.fieldOfView=36f;
-   cam.transform.position=new Vector3(23f,27f,-27f);cam.transform.LookAt(new Vector3(-1,0,0));
-   cam.backgroundColor=C("233B43");cam.clearFlags=CameraClearFlags.SolidColor;
+   cam.orthographic=false;cam.fieldOfView=42f;
+   cam.transform.position=new Vector3(24f,22f,32f);cam.transform.LookAt(new Vector3(0,0,0));
+   cam.backgroundColor=new Color(.66f,.73f,.74f,1);cam.clearFlags=CameraClearFlags.Skybox;
    texture=new RenderTexture(1400,650,24);cam.targetTexture=texture;
    cam.nearClipPlane=.1f;cam.farClipPlane=220;
   }

@@ -27,12 +27,13 @@ namespace Irrigation {
   RectTransform Rect(Transform parent,string name,float x,float y,float w,float h){var g=new GameObject(name,typeof(RectTransform));g.transform.SetParent(parent,false);var r=g.GetComponent<RectTransform>();r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
   RectTransform Panel(Transform p,string name,float x,float y,float w,float h,Color color){var r=Rect(p,name,x,y,w,h);r.gameObject.AddComponent<Image>().color=color;return r;}
   Text Label(Transform p,string text,float x,float y,float w,float h,int size=18,Color? color=null,bool bold=false){
-   var r=Rect(p,"Text",x,y,w,h);var t=r.gameObject.AddComponent<Text>();t.font=font;t.text=VisibleText(text);t.fontSize=size;t.color=color??white;t.fontStyle=FontStyle.Normal;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;return t;
+   var r=Rect(p,"Text",x,y,w,h);var t=r.gameObject.AddComponent<Text>();t.font=font;t.text=VisibleText(text);t.fontSize=size;t.color=color??white;t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;return t;
   }
   Button Button(Transform p,string title,float x,float y,float w,float h,Action action,bool primary=false,bool enabled=true,bool allowWhileBusy=false){
    var r=Panel(p,"Button_"+title,x,y,w,h,primary?teal:card);var b=r.gameObject.AddComponent<Button>();b.targetGraphic=r.GetComponent<Image>();b.interactable=enabled;r.gameObject.AddComponent<ButtonPressGuard>();
    if(hudSprite!=null)StyleButton(r,primary);var colors=b.colors;colors.highlightedColor=new Color(1.18f,1.18f,1.18f,1);colors.pressedColor=new Color(.7f,.9f,1,1);colors.disabledColor=new Color(.5f,.55f,.6f,.5f);colors.fadeDuration=.13f;b.colors=colors;
-   var t=Label(r,title,6,0,w-12,h,17,white,primary);t.alignment=TextAnchor.MiddleCenter;
+   Color fill=primary?teal:card;Color ink=primary?C("08222A"):white;
+   var t=Label(r,title,6,0,w-12,h,17,ink,true);t.alignment=TextAnchor.MiddleCenter;
    b.onClick.AddListener(()=>{if(busy&&!allowWhileBusy)return;action();Refresh();});return b;
   }
   readonly List<MaskableGraphic> clearBuffer=new List<MaskableGraphic>(64);
