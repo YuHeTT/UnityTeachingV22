@@ -10,8 +10,44 @@ namespace Irrigation {
  public partial class PrototypeUI {
   string noiseReport="";
   void MatrixDetail(){PTitle("六组 · 十八个全季算例");PNote("基础及其他事件组使用D71校正预报，落空组保留原文件误差；修改标记随每份记录导出。");if(matrix==null){PButton("开始运行",()=>StartCoroutine(RunMatrix()),true);return;}foreach(var r in matrix){PTitle(r.scenario+" · B"+r.strategy);PKV("源端水量",F(r.result.volume)+" m³");PKV("越阈比例 / 泵时",F(r.result.stress*100)+" % / "+F(r.result.hours)+" h");PKV("设备故障触发次数",r.faultCount.ToString());}}
+  // 自由相机：右键拖拽环绕、滚轮缩放、R 复位（仅影响取景，不影响拾取）
+  float orbitYaw,orbitPitch,orbitDist;bool orbitDrag;
+  Vector3 orbitPivot=new Vector3(0,0f,0);
+  bool PointerOverMap(){
+   if(mapView==null)return false;
+   return RectTransformUtility.RectangleContainsScreenPoint(mapView,Input.mousePosition,null);
+  }
+  void DeriveOrbit(){
+   var d=cam.transform.position-orbitPivot;orbitDist=Mathf.Max(5f,d.magnitude);
+   orbitYaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg;
+   orbitPitch=Mathf.Asin(Mathf.Clamp(d.y/orbitDist,-1f,1f))*Mathf.Rad2Deg;
+  }
+  void ApplyOrbit(){
+   var rot=Quaternion.Euler(orbitPitch,orbitYaw,0);
+   cam.transform.position=orbitPivot+rot*Vector3.back*orbitDist;
+   cam.transform.LookAt(orbitPivot);
+  }
+  void OrbitUpdate(){
+   if(cam==null||mapView==null)return;
+   if(Input.GetMouseButtonDown(1)&&PointerOverMap()){DeriveOrbit();orbitDrag=true;}
+   if(Input.GetMouseButtonUp(1))orbitDrag=false;
+   if(orbitDrag&&Input.GetMouseButton(1)){
+    orbitYaw+=Input.GetAxis("Mouse X")*3f;
+    orbitPitch-=Input.GetAxis("Mouse Y")*2f;
+    orbitYaw=Mathf.Clamp(orbitYaw,-60f,60f);
+    orbitPitch=Mathf.Clamp(orbitPitch,22f,62f);
+    ApplyOrbit();
+   }
+   if(Input.GetKeyDown(KeyCode.R)&&!busy){
+    cam.transform.position=new Vector3(24f,22f,32f);
+    cam.transform.LookAt(new Vector3(0,0,0));
+    cam.fieldOfView=42f;
+   }
+  }
   void WorkbenchInput(){
-   if(mapView==null||busy||Math.Abs(Input.mouseScrollDelta.y)<.01)return;
+   if(mapView==null)return;
+   if(!cam.orthographic)OrbitUpdate();
+   if(busy||Math.Abs(Input.mouseScrollDelta.y)<.01)return;
    var pointer=new PointerEventData(EventSystem.current){position=Input.mousePosition};var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
    if(hits.Count==0||!hits[0].gameObject.transform.IsChildOf(mapView)&&hits[0].gameObject!=mapView.gameObject)return;
    if(cam.orthographic)cam.orthographicSize=Mathf.Clamp(cam.orthographicSize-Input.mouseScrollDelta.y,17,29);

@@ -232,6 +232,26 @@ namespace Irrigation {
     Model(g,"细叶草丛",new Vector3(p.x,.4f,p.z),new Vector3(1.4f,.8f,1.4f),Fit.Height,(i*29)%360);
    }
 
+   // 整体照搬美术“完整灌区总装”（Z-up→-90°X，再 180° 对齐田序，厘米→scale 100），
+   // 并隐藏我们自己建的模型：只保留田块状态覆盖层、机器人/无人机与交互锚点。
+   try{
+    var prefab=Resources.Load<GameObject>("Art/完整灌区总装");
+    if(prefab!=null){
+     var root=Instantiate(prefab).transform;
+     root.name="AssemblyBackdrop";root.SetParent(world,false);
+     root.localPosition=new Vector3(.1f,-.2f,0f);
+     root.localRotation=Quaternion.Euler(0,180,0)*Quaternion.Euler(-90,0,0);
+     root.localScale=Vector3.one*100f;
+     foreach(var c in root.GetComponentsInChildren<Collider>(true))Destroy(c);
+     foreach(var r in world.GetComponentsInChildren<Renderer>(true)){
+      if(r.transform.IsChildOf(root))continue;
+      if(r.transform.name.StartsWith("FieldState"))continue;
+      if(agents!=null&&r.transform.IsChildOf(agents))continue;
+      r.enabled=false;
+     }
+     Debug.Log("[Art] 总装整体接入完成");
+    }
+   }catch(Exception e){Debug.Log("[Art] 总装接入失败: "+e.Message);}
    // 沙盘相机
    var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();
    // 透视沙盘：45 米外、32° 垂直视场、俯角约 37°，与参考图的取景比例接近
