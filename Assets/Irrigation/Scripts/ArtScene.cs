@@ -97,7 +97,7 @@ namespace Irrigation {
    var gcol=ground.gameObject.AddComponent<BoxCollider>();gcol.center=new Vector3(0,-.25f,0);gcol.size=new Vector3(56,.5f,40);
    var grass=GameObject.CreatePrimitive(PrimitiveType.Plane);
    grass.name="GrassGround";grass.transform.SetParent(ground,false);
-   grass.transform.position=new Vector3(0,0,0);grass.transform.localScale=new Vector3(40f,1,40f);
+   grass.transform.position=new Vector3(0,-.12f,0);grass.transform.localScale=new Vector3(40f,1,40f);
    var gm=new Material(Shader.Find("Standard"));
    gm.mainTexture=GrassTexture();gm.mainTextureScale=new Vector2(28,28);
    gm.color=new Color(.92f,1f,.88f);gm.SetFloat("_Glossiness",0f);
@@ -232,6 +232,27 @@ namespace Irrigation {
     Model(g,"细叶草丛",new Vector3(p.x,.4f,p.z),new Vector3(1.4f,.8f,1.4f),Fit.Height,(i*29)%360);
    }
 
+   // 美术外景：整块总装实例化后按“空间”筛选——农场矩形之外的都是外景（地形/树线/道路/背景田），
+   // 矩形之内是和我们重复的田块/管道/设备，直接关闭。不依赖节点命名。
+   try{
+    var prefab=Resources.Load<GameObject>("Art/完整灌区总装");
+    if(prefab!=null){
+     var root=Instantiate(prefab).transform;
+     root.name="AssemblyBackdrop";root.SetParent(world,false);
+     root.localPosition=new Vector3(.1f,-.2f,0f);
+     root.localRotation=Quaternion.Euler(0,180,0)*Quaternion.Euler(-90,0,0);
+     root.localScale=Vector3.one*100f;
+     foreach(var c in root.GetComponentsInChildren<Collider>(true))Destroy(c);
+     int kept=0,off=0;
+     foreach(var r in root.GetComponentsInChildren<Renderer>(true)){
+      Vector3 p=r.bounds.center;
+      bool nearFarm=Mathf.Abs(p.x)<23f&&Mathf.Abs(p.z)<15f;
+      if(nearFarm){r.enabled=false;off++;}else kept++;
+     }
+     StaticBatchingUtility.Combine(root.gameObject);
+     Debug.Log("[Art] 外景 keep="+kept+" off="+off);
+    }
+   }catch(Exception e){Debug.Log("[Art] 外景失败: "+e.Message);}
    // 沙盘相机
    var go=new GameObject("FieldCamera");cam=go.AddComponent<Camera>();
    // 透视沙盘：45 米外、32° 垂直视场、俯角约 37°，与参考图的取景比例接近
