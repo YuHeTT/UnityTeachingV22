@@ -128,3 +128,7 @@ secrets.json
 *.backup
 *.tmp
 /_backup/
+
+# 打包内置的 API 密钥（不入库）
+/Assets/Resources/AiKey.txt
+/Assets/Resources/AiKey.txt.meta

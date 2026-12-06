@@ -45,7 +45,7 @@ namespace Irrigation {
   }
   void WelcomeSceneLabel(Transform target,string title,float width=88){var p=cam.WorldToViewportPoint(target.position+Vector3.up*1.7f);var r=Panel(menuLayer,"SceneLabel_"+title,p.x*1920-width/2,(1-p.y)*1080-25,width,28,new Color(.025f,.12f,.16f,.73f));var label=Label(r,title,4,2,width-8,25,16,white);label.alignment=TextAnchor.MiddleCenter;}
   void WelcomeCard(float x,float width,string title,string body){var p=Panel(menuLayer,"ProjectPurpose",x,862,width,158,new Color(.025f,.10f,.15f,.94f));MaterialOverlay(p,"Tile",.7f);Panel(p,"Accent",0,19,3,29,teal);WelcomeText(p,title,23,17,width-46,36,24,white);WelcomeText(p,body,23,67,width-46,73,19,muted);}
-  void DrawWelcomeMenu(){HideWorkbenchForMenu();Panel(menuLayer,"WelcomeShade",0,0,1920,1080,new Color(.005f,.025f,.045f,.16f));var fade=Rect(menuLayer,"ReadingBackdrop",0,0,1920,1080).gameObject.AddComponent<WelcomeFade>();fade.raycastTarget=false;
+  void DrawWelcomeMenu(){Clear(menuLayer);HideWorkbenchForMenu();Panel(menuLayer,"WelcomeShade",0,0,1920,1080,new Color(.005f,.025f,.045f,.16f));var fade=Rect(menuLayer,"ReadingBackdrop",0,0,1920,1080).gameObject.AddComponent<WelcomeFade>();fade.raycastTarget=false;
    MaterialHeader(menuLayer);Label(menuLayer,"FIELD / FLOW",64,25,600,28,21,teal);Label(menuLayer,"灌区运行仿真",64,70,300,28,17,muted);var menuTitle=Label(menuLayer,"春玉米灌区的限水灌溉与设备运维仿真系统",450,20,1020,43,32,white);menuTitle.alignment=TextAnchor.MiddleCenter;Line(menuLayer,64,134,1792);
    Button(menuLayer,"设置",1572,65,126,43,ShowSettings);Button(menuLayer,"退出",1720,65,136,43,()=>Application.Quit());
    WelcomeText(menuLayer,"春玉米灌区的\n限水灌溉与设备运维仿真系统",64,188,620,158,43,white);

@@ -33,6 +33,10 @@ namespace Irrigation {
    k=Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY");
    if(!string.IsNullOrWhiteSpace(k))return k.Trim();
    try{string p=AiKeyFile();if(File.Exists(p)){k=File.ReadAllText(p).Trim();if(k.Length>0)return k;}}catch{}
+   // 可放在 exe 同目录的 deepseek.key，方便换密钥而不必重新打包
+   try{string p2=Path.Combine(AppContext.BaseDirectory,"deepseek.key");if(File.Exists(p2)){string k2=File.ReadAllText(p2).Trim();if(k2.Length>0)return k2;}}catch{}
+   // 随包内置：打包后拷到其他电脑也能直接使用
+   try{var packed=Resources.Load<TextAsset>("AiKey");if(packed!=null){string k3=packed.text.Trim();if(k3.Length>0)return k3;}}catch{}
    return "";
   }
   string AiModel(){
