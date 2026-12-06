@@ -27,21 +27,24 @@ namespace Irrigation {
    cam.transform.position=orbitPivot+rot*Vector3.back*orbitDist;
    cam.transform.LookAt(orbitPivot);
   }
+  float orbitRefreshAt=0f;
   void OrbitUpdate(){
    if(cam==null||mapView==null)return;
    if(Input.GetMouseButtonDown(1)&&PointerOverMap()){DeriveOrbit();orbitDrag=true;}
-   if(Input.GetMouseButtonUp(1))orbitDrag=false;
+   if(Input.GetMouseButtonUp(1)){if(orbitDrag){orbitDrag=false;Refresh();}}
    if(orbitDrag&&Input.GetMouseButton(1)){
     orbitYaw+=Input.GetAxis("Mouse X")*3f;
-    orbitPitch-=Input.GetAxis("Mouse Y")*2f;
-    orbitYaw=Mathf.Clamp(orbitYaw,-60f,60f);
-    orbitPitch=Mathf.Clamp(orbitPitch,22f,62f);
+    orbitYaw=Mathf.Repeat(orbitYaw,360f);
+    orbitPitch=Mathf.Clamp(orbitPitch-Input.GetAxis("Mouse Y")*2f,12f,78f);
     ApplyOrbit();
+    // 拖拽过程中按 10Hz 重建，地图标签与按钮实时跟随视角
+    if(Time.unscaledTime>=orbitRefreshAt){orbitRefreshAt=Time.unscaledTime+.1f;Refresh();}
    }
    if(Input.GetKeyDown(KeyCode.R)&&!busy){
     cam.transform.position=new Vector3(24f,22f,32f);
     cam.transform.LookAt(new Vector3(0,0,0));
     cam.fieldOfView=42f;
+    DeriveOrbit();Refresh();
    }
   }
   void WorkbenchInput(){
