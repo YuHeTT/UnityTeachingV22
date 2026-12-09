@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections;
 using System.IO;
@@ -13,13 +13,13 @@ namespace Irrigation {
    var weather=new GameObject("WeatherSymbols").transform;
    drops=new Transform[18];for(int i=0;i<drops.Length;i++)drops[i]=Cube("RainCube_"+i,new Vector3((i%6-2)*6,8,-7+i/6*7),new Vector3(.12f,.65f,.12f),blue,weather);
    waterCube=Cube("FlowCube",new Vector3(-20,.65f,0),new Vector3(.7f,.7f,.7f),teal);
-   for(int i=0;i<6;i++)valves[i].position=new Vector3((i%3-1)*11,.6f,i<3?1.3f:-1.3f);
+   // 阀门坐标来自总装，不再覆盖其位置。
   }
   void WorldTeachingUpdate(){
    if(drops==null)return;var weather=sim.VisibleWeather();
    for(int i=0;i<drops.Length;i++){drops[i].gameObject.SetActive(weather.rain_mm>0);var pos=drops[i].position;pos.y=1+Mathf.Repeat(7-i*.31f-Time.unscaledTime*5,7);drops[i].position=pos;}
    waterCube.gameObject.SetActive(sim.Running&&!sim.Paused&&!sim.HasFault&&sim.ActiveZone>=0);
-   if(sim.ActiveZone>=0){var end=fields[sim.ActiveZone].position;float t=Mathf.Repeat(Time.unscaledTime*.5f,1);waterCube.position=t<.7f?Vector3.Lerp(new Vector3(-20,.7f,0),new Vector3(end.x,.7f,0),t/.7f):Vector3.Lerp(new Vector3(end.x,.7f,0),new Vector3(end.x,.7f,end.z),(t-.7f)/.3f);}
+   if(sim.ActiveZone>=0){var end=fields[sim.ActiveZone].position;float t=Mathf.Repeat(Time.unscaledTime*.5f,1);if(UsingFullAssembly)MovePatrol(waterCube,AssemblyFlowPath(sim.ActiveZone),t);}
   }
   void WorldLabels(RectTransform viewport){
    for(int i=0;i<6;i++){int j=i;Vector3 pos=cam.WorldToViewportPoint(fields[i].position+Vector3.up*2.8f);Button(viewport,sim.Zones[i].id+"区",pos.x*viewport.rect.width-23,(1-pos.y)*viewport.rect.height-14,50,26,()=>{selected=j;Refresh();},i==selected);}

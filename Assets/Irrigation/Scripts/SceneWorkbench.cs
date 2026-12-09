@@ -34,10 +34,8 @@ namespace Irrigation {
    detailContent=Rect(viewport,"DetailContent",0,0,590,1200);detailScroll=aside.gameObject.AddComponent<ScrollRect>();detailScroll.viewport=viewport;detailScroll.content=detailContent;detailScroll.horizontal=false;detailScroll.movementType=ScrollRect.MovementType.Clamped;detailScroll.scrollSensitivity=28;
    fixedDetailTitle=Label(aside,"对象详情",22,17,546,36,25,white,true);Line(aside,22,58,546);
    var track=Panel(aside,"DetailScrollbar",578,70,5,694,line);var handle=Panel(track,"Handle",0,0,5,100,teal);handle.sizeDelta=Vector2.zero;var scrollbar=track.gameObject.AddComponent<Scrollbar>();scrollbar.handleRect=handle;scrollbar.targetGraphic=handle.GetComponent<Image>();scrollbar.direction=Scrollbar.Direction.BottomToTop;detailScroll.verticalScrollbar=scrollbar;detailScroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.AutoHide;
-   accessPoint=Cube("MonitoringAccessPoint",Vector3.zero,new Vector3(2.5f,.1f,2.5f),teal);accessPoint.gameObject.SetActive(false);
    overlay=Rect(root,"LegacyDetailDock",0,0,1600,1000);
-   weatherStation=Cube("WeatherStation",new Vector3(-18,1.7f,-10),new Vector3(1.8f,3.4f,1.8f),blue);
-   Cube("WeatherArm",new Vector3(-18,3.2f,-10),new Vector3(3.4f,.25f,.25f),white,weatherStation);
+   // 保留总装的移动站接入点与气象房引用。
   }
   void OpenView(string key){if((key=="报告"||key=="算例")&&!sim.CanEvaluate&&!ExperienceCheckMode()){Notify("完成正式周期137天后解锁");return;}renderedView="";if(detailScroll!=null)detailScroll.StopMovement();if(key=="手动"&&sim.Running&&!sim.Paused)sim.Pause();view=key;tab="对象:"+key;lastTab=tab;detailNote="";Clear(overlay);Refresh();}
   void SelectObject(string kind,int index=-1){if(busy)return;if(index>=0)selected=index;if(kind=="气象站")sim.CaptureStationWeather();OpenView(kind);}

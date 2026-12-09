@@ -42,9 +42,9 @@ namespace Irrigation {
    OpenView("移动站");if(sim.Sample.published&&!fresh){sim.Observe();detailNote="已读取今日巡检报告";Notify(detailNote);Refresh();yield break;}
    activeRobotKind=sim.RobotKind;activeDroneKind=sim.DroneKind;busy=measuring=true;skipMeasurement=false;readLayer=-1;
    Transform patrolRobot=sim.RobotKind==1?repairRobot:robot,patrolDrone=sim.DroneKind==1?surveyDrone:drone;yield return DeployFromStation(patrolRobot,patrolDrone);Vector3 robotStart=GroundLaunch,droneStart=AirLaunch(patrolDrone);
-   Vector3[] ground={robotStart,new Vector3(19,.55f,-13),new Vector3(-19,.55f,-13),new Vector3(-19,.55f,13),new Vector3(19,.55f,13),new Vector3(19,.55f,-13),robotStart};
-   Vector3[] air={droneStart,new Vector3(17,6,-12),new Vector3(-17,6,-12),new Vector3(-17,6,12),new Vector3(17,6,12),droneStart};
-   if(sim.RobotKind==1)ground=new[]{robotStart,new Vector3(17,.55f,0),new Vector3(-17,.55f,0),new Vector3(-17,.55f,12),new Vector3(17,.55f,12),new Vector3(17,.55f,-12),new Vector3(-17,.55f,-12),new Vector3(-17,.55f,0),new Vector3(17,.55f,0),new Vector3(17,.55f,robotStart.z),robotStart};if(sim.DroneKind==1)air=new[]{droneStart,new Vector3(-11,6,-6),new Vector3(0,6,-6),new Vector3(11,6,-6),new Vector3(11,6,6),new Vector3(0,6,6),new Vector3(-11,6,6),droneStart};groundMission=ground;airMission=air;float elapsed=0;int prior=-1;while(elapsed<12&&!skipMeasurement){elapsed+=Time.unscaledDeltaTime;float t=Mathf.Clamp01(elapsed/9);MovePatrol(patrolRobot,ground,t);MovePatrol(patrolDrone,air,t);
+   Vector3[] ground=AssemblyPatrol(robotStart,false,sim.RobotKind);
+   Vector3[] air=AssemblyPatrol(droneStart,true,sim.DroneKind);
+   groundMission=ground;airMission=air;float elapsed=0;int prior=-1;while(elapsed<12&&!skipMeasurement){elapsed+=Time.unscaledDeltaTime;float t=Mathf.Clamp01(elapsed/9);MovePatrol(patrolRobot,ground,t);MovePatrol(patrolDrone,air,t);
     int phase;if(elapsed<6){phase=(int)elapsed;sampleProgress="联合巡检 · "+Math.Min(6,phase+1)+" / 6 田块";}
     else if(elapsed<8.5){phase=6+(int)((elapsed-6)/.5f);readLayer=Math.Min(4,phase-6);sampleProgress="同步田块监测数据";}
     else if(elapsed<10.5){phase=12;sampleProgress="正在检查监测数据";}else{phase=13;sampleProgress="汇总巡检报告";}

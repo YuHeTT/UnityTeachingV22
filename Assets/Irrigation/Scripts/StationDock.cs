@@ -5,9 +5,9 @@ namespace Irrigation {
  public partial class PrototypeUI {
   Transform[] bayDoors,roofDoors;Vector3[] bayClosed,roofClosed;
   bool stationBayBuilt;
-  Vector3 DockPoint(Transform actor){bool air=actor==drone||actor==surveyDrone;bool second=actor==repairRobot||actor==surveyDrone;return new Vector3(station.position.x+(second?1f:-1f),air?1.65f:.55f,station.position.z);}
-  Vector3 GroundLaunch {get{return new Vector3(station.position.x,.55f,.6f);}}
-  Vector3 AirLaunch(Transform actor){var p=DockPoint(actor);p.y=6;return p;}
+  Vector3 DockPoint(Transform actor){bool air=actor==drone||actor==surveyDrone;bool second=actor==repairRobot||actor==surveyDrone;if(UsingFullAssembly){int i=second?1:0;return (air?airDocks[i].position:groundDocks[i].position+Vector3.up*.55f);}return new Vector3(station.position.x+(second?1f:-1f),air?1.65f:.55f,station.position.z);}
+  Vector3 GroundLaunch {get{if(UsingFullAssembly){var p=groundDocks[0].position;return new Vector3(p.x,.55f,0);}return new Vector3(station.position.x,.55f,.6f);}}
+  Vector3 AirLaunch(Transform actor){var p=DockPoint(actor);if(UsingFullAssembly)p=airExits[actor==surveyDrone?1:0].position;p.y=6;return p;}
   Transform BayPart(string name,Vector3 offset,Vector3 size,Color color){return Cube(name,station.position+offset,size,color,station);}
   void BuildStationBay(){if(stationBayBuilt)return;stationBayBuilt=true;
    var sr=station.GetComponent<Renderer>();if(sr!=null)sr.enabled=false;
@@ -27,7 +27,7 @@ namespace Irrigation {
   }
   void HatchPose(float t,bool ground,bool air){
    if(stationHasModel){
-    if(ground)for(int i=0;i<2;i++)if(bayPivots[i]!=null)bayPivots[i].localRotation=bayHinge[i]*Quaternion.Euler(0,(i==0?1:-1)*100f*t,0);
+    if(ground)for(int i=0;i<2;i++)if(bayPivots[i]!=null)bayPivots[i].localRotation=bayHinge[i]*(UsingFullAssembly?Quaternion.Euler(0,0,(i==0?1:-1)*100f*t):Quaternion.Euler(0,(i==0?1:-1)*100f*t,0));
     if(air)for(int i=0;i<2;i++)if(roofPivots[i]!=null)roofPivots[i].localRotation=roofHinge[i]*Quaternion.Euler((i==0?1:-1)*95f*t,0,0);
     return;
    }
@@ -38,10 +38,10 @@ namespace Irrigation {
   bool FleetStowed {get{foreach(var actor in new[]{robot,repairRobot,drone,surveyDrone})if(actor==null||actor.gameObject.activeSelf||Vector3.Distance(actor.position,DockPoint(actor))>.001f||Quaternion.Angle(actor.rotation,Quaternion.identity)>.001f)return false;return true;}}
   IEnumerator DeployFromStation(Transform ground,Transform air){BuildStationBay();sampleProgress="移动站开舱 · 设备出动";Notify(sampleProgress);Refresh();yield return Hatch(true,ground!=null,air!=null);
    if(ground!=null){ground.position=DockPoint(ground);ground.gameObject.SetActive(true);}if(air!=null){air.position=DockPoint(air);air.gameObject.SetActive(true);}Refresh();
-   Vector3[] g=ground==null?null:new[]{DockPoint(ground),new Vector3(station.position.x,.55f,station.position.z),GroundLaunch};Vector3[] a=air==null?null:new[]{DockPoint(air),AirLaunch(air)};groundMission=g;airMission=a;float elapsed=0;while(elapsed<1.5f){elapsed+=AnimationDelta;float t=Mathf.Clamp01(elapsed/1.5f);if(ground!=null)MovePatrol(ground,g,t);if(air!=null)MovePatrol(air,a,t);yield return null;}yield return Hatch(false,ground!=null,air!=null);groundMission=airMission=null;
+   Vector3[] g=ground==null?null:new[]{DockPoint(ground),new Vector3(DockPoint(ground).x,.55f,DockPoint(ground).z),GroundLaunch};Vector3[] a=air==null?null:new[]{DockPoint(air),AirLaunch(air)};if(UsingFullAssembly&&ground!=null)g=AssemblyDeparture(ground);groundMission=g;airMission=a;float elapsed=0;while(elapsed<1.5f){elapsed+=AnimationDelta;float t=Mathf.Clamp01(elapsed/1.5f);if(ground!=null)MovePatrol(ground,g,t);if(air!=null)MovePatrol(air,a,t);yield return null;}yield return Hatch(false,ground!=null,air!=null);groundMission=airMission=null;
   }
   IEnumerator ReturnToStation(Transform ground,Transform air){sampleProgress="任务完成 · 设备返舱";Notify(sampleProgress);Refresh();yield return Hatch(true,ground!=null,air!=null);
-   Vector3[] g=ground==null?null:new[]{ground.position,GroundLaunch,new Vector3(station.position.x,.55f,station.position.z),DockPoint(ground)};Vector3[] a=air==null?null:new[]{air.position,AirLaunch(air),DockPoint(air)};groundMission=g;airMission=a;float elapsed=0;while(elapsed<1.5f){elapsed+=AnimationDelta;float t=Mathf.Clamp01(elapsed/1.5f);if(ground!=null)MovePatrol(ground,g,t);if(air!=null)MovePatrol(air,a,t);yield return null;}Stow(ground);Stow(air);yield return Hatch(false,ground!=null,air!=null);groundMission=airMission=null;
+   Vector3[] g=ground==null?null:new[]{ground.position,GroundLaunch,new Vector3(DockPoint(ground).x,.55f,DockPoint(ground).z),DockPoint(ground)};Vector3[] a=air==null?null:new[]{air.position,AirLaunch(air),DockPoint(air)};if(UsingFullAssembly&&ground!=null)g=AssemblyReturn(ground);groundMission=g;airMission=a;float elapsed=0;while(elapsed<1.5f){elapsed+=AnimationDelta;float t=Mathf.Clamp01(elapsed/1.5f);if(ground!=null)MovePatrol(ground,g,t);if(air!=null)MovePatrol(air,a,t);yield return null;}Stow(ground);Stow(air);yield return Hatch(false,ground!=null,air!=null);groundMission=airMission=null;
   }
   void StationFleetStatus(){int ground=(robot.gameObject.activeSelf?1:0)+(repairRobot.gameObject.activeSelf?1:0),air=(drone.gameObject.activeSelf?1:0)+(surveyDrone.gameObject.activeSelf?1:0);PKV("机器人舱",(2-ground)+" 台在舱 / "+ground+" 台出动");PKV("无人机舱",(2-air)+" 架在舱 / "+air+" 架出动");}
  }
