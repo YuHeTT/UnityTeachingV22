@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,7 +42,7 @@ namespace Irrigation {
  public partial class PrototypeUI {
   void EnableLiveEvents(){if(startingFaultPractice)return;if(Environment.GetCommandLineArgs().Any(x=>x=="--workbench-check"||x=="--smoke"||x=="--presentation-check"||x=="--product-check"||x=="--experience-check"||x=="--operations-check"))return;sim.EnableRandomEvents(BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(),0));}
   string GenerateLabel(){return sim.DailyZone>1e-8?"重排剩余供水":"生成今日灌溉计划";}
-  void GeneratePlan(){sim.Schedule();detailNote=sim.LastError;}
+  void GeneratePlan(){sim.Schedule();detailNote=sim.LastError;if(sim.Planned)CaptureRecommended();}
   void ProductAction(){
    if(measuring){PNote(sampleProgress,teal);return;}
    if(sim.WorkOpen||sim.HasFault){PButton("前往故障处置",OpenFaultDesk,true);return;}

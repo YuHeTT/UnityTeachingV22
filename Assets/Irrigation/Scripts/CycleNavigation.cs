@@ -22,7 +22,7 @@ namespace Irrigation {
    pendingTarget=target;if(sim.WorkOpen||sim.HasFault){OpenFaultDesk();detailNote="原目标为第"+target+"天。请先处理故障，恢复后可继续快进。";Refresh();return;}OpenView("快进授权");
   }
   void JumpConsent(){PTitle("快进至第"+pendingTarget+"天");PKV("当前日期",DayText(sim.Day));PKV("到达后的生长阶段",Sim.Stage(pendingTarget));PNote("确认后，中间各天会按当前策略计算、供水并结算。当前已有计划会先完成，后续各天重新生成计划。");if(!sim.Finished&&sim.Planned)PKV("当前已有计划",sim.ManualPlan?"保留当天手动水量":"保留当天已生成计划");PNote("设备故障会暂停快进并保留目标。天气变化继续计入计算；到达目标日后，等待你开始当天操作。");
-   PButton("确认快进 · B"+sim.Strategy,()=>StartCoroutine(Jump(pendingTarget)),true);PButton("返回周期进度",()=>OpenView("阶段"));
+   PButton("重要情况暂停："+(attentionPause?"开 · 遇越线/阶段末暂停":"关"),()=>{attentionPause=!attentionPause;Refresh();});PButton("确认快进 · B"+sim.Strategy,()=>StartCoroutine(Jump(pendingTarget)),true);PButton("返回周期进度",()=>OpenView("阶段"));
   }
   IEnumerator Jump(int target){if(busy)yield break;if(target<1||target>137){Notify("目标天数应在1—137之间");yield break;}if(target<=sim.Day){WorkbenchAuthorizeJump(target);yield break;}pendingTarget=target;if(sim.WorkOpen||sim.HasFault){OpenFaultDesk();detailNote="请先处理故障，再继续至第"+target+"天";Refresh();yield break;}
    if(sim.Running&&!sim.Paused)sim.Pause();busy=true;OpenView("阶段");string stopped="";Notify("正在逐日计算至第"+target+"天");yield return null;
@@ -31,7 +31,7 @@ namespace Irrigation {
     if(!sim.Finished)sim.AutoDay();
     if(sim.WorkOpen||sim.HasFault){stopped="设备故障";break;}
     if(!sim.Finished){stopped=string.IsNullOrEmpty(sim.LastError)?"当天任务尚未结算":sim.LastError;break;}
-    if(!sim.NextDay()){stopped=string.IsNullOrEmpty(sim.LastError)?"无法进入下一天":sim.LastError;break;}RememberDay();
+    if(attentionPause){string why=AttentionReason();if(why!=null){stopped=why;break;}}RememberDay();
     if(sim.Day%4==0||sim.Day==target){Notify("已到第"+sim.Day+"天，目标第"+target+"天");Refresh();}yield return null;
    }
    busy=false;bool arrived=sim.Day==target;if(arrived)pendingTarget=0;string message=arrived?"已到第"+target+"天 · "+Sim.Stage(sim.Day)+"，可以开始当天操作":"已暂停在第"+sim.Day+"天："+stopped+"。原目标第"+target+"天已保留。";

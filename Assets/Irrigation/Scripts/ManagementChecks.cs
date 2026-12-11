@@ -13,6 +13,13 @@ namespace Irrigation {
    for(int i=0;i<6;i++)zones[i]=new ZoneDay{id=((char)('A'+i)).ToString(),d0=i==zone?d0:0,dp=i==zone?dp:0,et=allEt,actualRaw=30,raw=30};
    return new DayRecord{day=day,et0=et0,rain=rain,leakM3=leak,sourceM3=0,forecastET0=et0,zones=zones};
   }
+  IEnumerator ScoreReport(){
+   yield return null;
+   string path=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"));
+   Debug.Log("[Score] report "+path);
+   yield return new WaitForSeconds(.2f);
+   Application.Quit();
+  }
   IEnumerator ManagementScoreCheck(){
    yield return null;
    var lines=new List<string>();int fails=0;
@@ -42,7 +49,21 @@ namespace Irrigation {
     A(sa.score>=0&&sa.score<=100.0001,"分数范围 0—100（"+sa.score.ToString("F2")+"）");
     lines.Add("真实运行：保障="+sa.score.ToString("F2")+" 用水="+sa.waterM3.ToString("F2")+" 损失="+sa.lossM3.ToString("F2")+" 漏水="+sa.leakM3.ToString("F2")+" 额外排水="+sa.extraDrainM3.ToString("F2"));
    }catch(Exception e){A(false,"真实运行异常："+e.Message);}
-   // UI 冒烟：进入周期 → 打开总览（管理成绩块）→ 结算一天 → 打开日结页（结果卡）
+   // 第二批：预测与 Risk 同源、风险随供水量单调、推荐快照可恢复、成绩可导出
+   if(sim.Records.Count>0){
+    var row0=ForecastSimulator.Project(sim,0,0,3);int fa0;double riskZero=ForecastSimulator.MaxRisk(row0,out fa0);
+    var row1=ForecastSimulator.Project(sim,0,300,3);int fb0;double riskFull=ForecastSimulator.MaxRisk(row1,out fb0);
+    int firstRef;double riskRef=sim.Risk(sim.Zones[0],0,out firstRef);
+    A(Math.Abs(riskZero-riskRef)<1e-12,"预测与 Risk 同源一致（"+riskZero.ToString("F6")+"）");
+    A(riskFull<=riskZero+1e-12,"供水量增加后风险不上升（"+riskFull.ToString("F6")+" ≤ "+riskZero.ToString("F6")+"）");
+    CaptureRecommended();draft[0]="0";RestoreRecommended();
+    A(draft[0]==sim.Zones[0].allocated.ToString("F2")||Math.Abs(double.Parse(draft[0])-sim.Zones[0].allocated)<1e-6,"推荐快照可恢复草稿");
+    var last=sim.Records[sim.Records.Count-1];var probe=new DayRecord{day=sim.Day,et0=last.et0,rain=0,leakM3=0,sourceM3=0,zones=(ZoneDay[])last.zones.Clone()};
+    probe.zones[0].dend=probe.zones[0].actualRaw+1;sim.Records.Add(probe);
+    A(!string.IsNullOrEmpty(AttentionReason()),"越线可触发快进暂停（"+AttentionReason()+"）");
+    sim.Records.Remove(probe);
+    try{string rep=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"));A(File.Exists(rep)&&File.ReadAllText(rep).Contains("\"score\""),"成绩导出 management_report.json");}catch(Exception e){A(false,"导出异常："+e.Message);}
+   }   // UI 冒烟：进入周期 → 打开总览（管理成绩块）→ 结算一天 → 打开日结页（结果卡）
    try{
     CloseMenu();StartNewCycle(0,0);OpenView("总体");
     ManagementBlock();DayScoreCard();StageScoreBlock();

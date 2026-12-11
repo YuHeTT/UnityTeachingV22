@@ -9,7 +9,7 @@ namespace Irrigation {
   void OpenFaultDesk(){OpenView("故障");}
   void DispatchPatrol(){if(sim.WorkOpen){OpenFaultDesk();return;}dispatchPurpose="巡检";OpenEquipment();}
   void DispatchFault(string task){dispatchPurpose=task;OpenEquipment();}
-  void FaultDesk(){PTitle("故障处置中心");EnsureOperations();
+  void FaultDesk(){FaultFacts();PTitle("故障处置中心");EnsureOperations();
    if(!sim.WorkOpen){PKV("当前工单","无待处理故障",teal);PNote("告警出现后，在这里派遣机器人完成排查、检修和复测。");if(sim.WorkOrder!=null){PKV("最近工单",sim.WorkOrder.target);PKV("处理结果",sim.WorkOrder.result);}PButton("查看任务调度",()=>OpenView("排程"));return;}
    var c=sim.WorkOrder;PKV("告警对象",c.target,red);PKV("工单状态",Sim.StageLabel(c.stage),c.stage==WorkStage.Verified?teal:orange);PKV("受影响数据",c.key=="probe"?"A田含水率":c.key=="offline"?"监测站实时数据":"供水反馈与实时流量");PKV("数据可用状态",c.trust,c.trust=="有效"?teal:red);
    PSeparator();string[] steps={"派遣排查","现场诊断","派遣检修","独立复测","恢复运行"};int stage=c.stage==WorkStage.Reported||c.stage==WorkStage.Inspecting?0:c.stage==WorkStage.Diagnosed?2:c.stage==WorkStage.Repairing?2:c.stage==WorkStage.AwaitingRetest||c.stage==WorkStage.Retesting?3:4;

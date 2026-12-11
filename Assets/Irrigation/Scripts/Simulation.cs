@@ -83,14 +83,12 @@ namespace Irrigation {
    foreach(var z in Zones){int i=Array.IndexOf(Zones,z);var q=Sample.zones[i];if(Sample.minute>360+ClockSeconds/60+1e-6||360+ClockSeconds/60-Sample.minute>30){q.valid=false;q.quality="隔离 / 批次过期";}z.thetaObs=q.theta;double obsD=1000*(FC-z.thetaObs)*Root;double supplied=z.delivered*1000*E/z.area;obsD+=obsD>1e-7?supplied:Math.Min(supplied,z.estimate);z.est0=q.valid?.5*z.estimate+.5*obsD:z.estimate;z.obsCorrection=z.est0-z.estimate;z.need=Math.Max(0,z.est0-.5*z.raw);}
    Prepared=true;Sample.published=true;KeepSample();Status="监测完成 · 可计算";Log("发布批次 "+Sample.id+"；观测只修正估计，环境库存不变。");
   }
+  // 统一由 ForecastSimulator 推演，避免“即时预测”与原风险出现两份实现
   public double Risk(Zone z,double volume,out int first){
-   double d=z.est0,previous=Root,risk=0;first=999;
-   for(int k=0;k<3&&Day+k<=137;k++){
-    int day=Day+k;var w=ForecastFor(Day,day);if(w==null)continue;double root=RootDepth(day);d+=1000*(FC-z.thetaInit)*Math.Max(0,root-previous);previous=root;
-    double taw=1000*(FC-WP)*root,raw=Raw(day,w),net=k==0?volume*1000*E/z.area:0;
-    double wet=Math.Max(0,d-w.rain_mm-net),ks=Clamp((taw-wet)/(taw-raw),0,1);d=wet+Math.Min(ks*CropKc(day)*ReferenceET(w),Math.Max(0,taw-wet));
-    double v=Math.Max(0,d/raw-1);if(v>0&&first==999)first=k; risk=Math.Max(risk,v);
-   }return risk;
+   int index=Array.IndexOf(Zones,z);
+   if(index<0){first=999;return 0;}
+   var rows=ForecastSimulator.Project(this,index,volume,3);
+   return ForecastSimulator.MaxRisk(rows,out first);
   }
   public void Invalidate(string reason){CloseValves();PlanVersion++;Approved=Planned=false;ApprovedVersion=-1;Running=false;ActiveZone=-1;Status="计划待重算";Log(reason+"；原计划失效，已供水保留。");}
   public void SetQuota(double value){if(Finished)return;if(double.IsNaN(value)||double.IsInfinity(value)||value<0||value>600||value<DailySource){LastError="额度必须在已耗量至600之间。";return;}if(EventKey=="quota"&&EventState=="active"){LastError="三日限水事件生效，当前额度固定240；结束后恢复原额度。";return;}LastError="";Quota=Clamp(Math.Max(value,DailySource),0,600);QuotaBaseline=Quota;Invalidate("修改源端额度为"+Quota.ToString("F2")+" m³");}
