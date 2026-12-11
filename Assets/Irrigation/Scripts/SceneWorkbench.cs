@@ -98,7 +98,7 @@ namespace Irrigation {
    PSeparator();WeatherChart();PTitle("三日天气预报");for(int k=0;k<3&&sim.Day+k<=137;k++){var w=sim.ForecastFor(sim.Day,sim.Day+k);PTitle((k==0?"今天":k==1?"明天":"后天")+" · "+DayText(sim.Day+k));if(w==null){PKV("预报状态","暂无更新");continue;}WeatherRows(w);var issued=sim.Data.forecasts.Where(x=>x.valid_date==sim.Data.weather[sim.Day+k-1].date&&string.CompareOrdinal(x.issued_at,sim.Today.date)<=0).OrderByDescending(x=>x.issued_at).FirstOrDefault();PKV("预报发布日",issued==null?"暂无更新":DayOfDate(issued.issued_at));}
   }
   void WeatherRows(WeatherDay w){PKV("最高气温",F(w.Tmax_C)+" ℃");PKV("最低气温",F(w.Tmin_C)+" ℃");PKV("最高相对湿度",F(w.RHmax_pct)+" %");PKV("最低相对湿度",F(w.RHmin_pct)+" %");PKV("2米风速",F(w.u2_m_s)+" m/s");PKV("日净辐射",F(w.Rn_MJ_m2_d)+" MJ/m²/d");PKV("日降雨量",F(w.rain_mm)+" mm");}
-  void OverviewDetail(){PTitle("灌区总体概览");PKV("分区数量","6 区");PKV("总面积","7.00 公顷");PKV("今日供水额度",F(sim.Quota)+" m³");PKV("今日已取水",F(sim.DailySource)+" m³");MainAction();PSeparator();
+  void OverviewDetail(){PTitle("灌区总体概览");PKV("分区数量","6 区");PKV("总面积","7.00 公顷");PKV("今日供水额度",F(sim.Quota)+" m³");PKV("今日已取水",F(sim.DailySource)+" m³");ManagementBlock();MainAction();PSeparator();
    float[] widths={54,134,134,224};PTable(new[]{"田块",sim.Finished?"日末缺水 mm":"巡检缺水 mm","预警线 mm","当前状态"},widths,muted);
    foreach(var z in sim.Zones){double raw=sim.Finished?z.actualRaw:z.raw;PTable(new[]{z.id+"田",sim.Prepared&&sim.SoilReadingUsable(Array.IndexOf(sim.Zones,z))?F(z.FiniteD()):"—",sim.Prepared?F(raw):"—",!sim.SoilReadingUsable(Array.IndexOf(sim.Zones,z))?"数据待复测":!sim.Prepared?"待巡检":z.FiniteD()>raw?"缺水告警":sim.NeedsAction(z,sim.Strategy)?"建议补水":"水分安全"},widths,sim.Prepared&&z.FiniteD()>raw?orange:white);}
   }
@@ -131,7 +131,7 @@ namespace Irrigation {
    if(sim.Approved&&!sim.HasFault&&!sim.Finished&&sim.Zones.Any(z=>z.allocated-z.delivered>1e-7))PButton("提前结束今日供水",()=>OpenView("停止确认"));
    if(sim.Running){PSeparator();PKV("当前执行倍速","×"+speed.ToString("F0"));foreach(double value in new[]{600d,3600d,14400d}){double v=value;PButton("执行倍速 ×"+v,()=>speed=v);}}
   }
-  void LedgerDetail(){PTitle("今日记录 · "+sim.Zones[selected].id+"田");if(!sim.Finished){PKV("日结状态","等待今日供水完成");MainAction();return;}var z=sim.Zones[selected];
+  void LedgerDetail(){PTitle("今日记录 · "+sim.Zones[selected].id+"田");if(!sim.Finished){PKV("日结状态","等待今日供水完成");MainAction();return;}DayScoreCard();var z=sim.Zones[selected];
    PKV("日初缺水量",F(z.d0)+" mm");PKV("缺水预警线",F(z.actualRaw)+" mm");PKV("今日降雨量",F(sim.Today.rain_mm)+" mm");PKV("灌溉进入根区水量",F(z.delivered*1000*Sim.E/z.area)+" mm");PKV("实际蒸散耗水",F(z.et)+" mm");PKV("深层排水量",F(z.dp)+" mm");PKV("日末缺水量",F(z.dend)+" mm",teal);PKV("批准供水量",F(z.approvedM3)+" m³");PKV("实际供水量",F(z.delivered)+" m³");PKV("水量核对",Math.Abs(z.storageResidual)<=1e-6&&Math.Abs(sim.DailySource-sim.DailyZone-sim.DailyLeak)<=1e-6&&Math.Abs(sim.SeasonResidual(z))<=1e-6?"通过":"异常");MainAction();PButton("查看下一块田",()=>selected=(selected+1)%6);PButton("导出完整运行记录",Export);
   }
   void ReportDetail(){if(!sim.CanEvaluate&&!ExperienceCheckMode()){PTitle("周期评估尚未解锁");return;}PTitle("策略与公平性评估");CycleResultCharts();BaselineCharts();PKV("对照场景","基准天气 · 独立全季运行");PButton("运行三策略全季比较",()=>StartCoroutine(CompareAll()),true,!sim.Running||sim.Paused);PButton("运行六组十八算例",()=>StartCoroutine(RunMatrix()),false,!sim.Running||sim.Paused);PButton("独立噪声评价（10种子）",()=>StartCoroutine(RunNoiseStudy()),false,!sim.Running||sim.Paused);if(sim.Running&&!sim.Paused)PNote("供水中，请先暂停或完成供水，再启动独立评估。");

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections;
 using UnityEngine;
@@ -7,7 +7,7 @@ namespace Irrigation {
   int PhaseIndex(int day){for(int i=4;i>=0;i--)if(day>=Sim.Nodes[i])return i;return 0;}
   string PhaseRange(int index){return "第"+Sim.Nodes[index]+"—"+(index<4?Sim.Nodes[index+1]-1:137)+"天";}
   string[] phaseDescriptions={"幼苗生长，根系逐步建立。","茎秆伸长，植株逐渐长高。","植株顶部出现雄穗。","籽粒逐渐充实。","籽粒进入成熟阶段，植株逐渐变黄。"};
-  void StageDetail(){PTitle("生长阶段与周期进度");int phase=PhaseIndex(sim.Day);PKV("当前进度",DayText(sim.Day)+" / 共137天");PKV("当前生长阶段",Sim.Stage(sim.Day),teal);PKV("本阶段范围",PhaseRange(phase));PNote(phaseDescriptions[phase]);
+  void StageDetail(){PTitle("生长阶段与周期进度");StageScoreBlock();int phase=PhaseIndex(sim.Day);PKV("当前进度",DayText(sim.Day)+" / 共137天");PKV("当前生长阶段",Sim.Stage(sim.Day),teal);PKV("本阶段范围",PhaseRange(phase));PNote(phaseDescriptions[phase]);
    for(int i=0;i<5;i++){float x=22+i*110;Panel(detailContent,"PhaseSegment_"+i,x,cy,102,7,i==phase?teal:i<phase?blue:line);var label=Label(detailContent,Sim.Stage(Sim.Nodes[i]),x,cy+14,102,27,17,i==phase?teal:muted);label.alignment=UnityEngine.TextAnchor.MiddleCenter;var range=Label(detailContent,Sim.Nodes[i]+"—"+(i<4?Sim.Nodes[i+1]-1:137)+"天",x,cy+45,102,24,12,muted);range.alignment=UnityEngine.TextAnchor.MiddleCenter;}cy+=88;PSeparator();
    if(busy){PKV("快进目标",DayText(pendingTarget));PKV("已完成日结",sim.Records.Count+" 天");PNote("正在逐日计算天气、需水和供水结果。",teal);return;}
    if(!sim.FormalRun)PButton("返回正式运行",ReturnFormalRun,true);

@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+namespace Irrigation {
+ // 管理成绩的界面挂接：总体摘要、日结结果卡、阶段复盘
+ public partial class PrototypeUI {
+  ScoreSummary OverallScore(){return ManagementScore.Evaluate(sim.Records,Sim.Areas,137,1);}
+  void ManagementBlock(){
+   var s=OverallScore();
+   PSeparator();
+   PNote("管理成绩 · 统计至 "+s.days+" 个已结算日",teal);
+   PKV("供水保障",s.ScoreText,s.Ok?teal:orange);
+   PKV("累计用水",F(s.waterM3)+" m³");
+   PKV("可避免损失",F(s.lossM3)+" m³");
+   PNote("其中主管漏水 "+F(s.leakM3)+" m³ · 灌溉额外排水 "+F(s.extraDrainM3)+" m³",muted);
+   if(s.Ok&&s.worstZone>=0&&s.zoneScore[s.worstZone]<99.99)
+    PNote("当前保障最低："+sim.Zones[s.worstZone].id+"田 "+F(s.zoneScore[s.worstZone])+" 分",orange);
+  }
+  void DayScoreCard(){
+   if(!sim.Finished||sim.Records.Count==0)return;
+   var r=sim.Records[sim.Records.Count-1];
+   if(r==null||r.day!=sim.Day)return;
+   var s=ManagementScore.Evaluate(new List<DayRecord>{r},Sim.Areas,137,1);
+   PNote("今日结果：保障 "+s.ScoreText+" · 取水 "+F(s.waterM3)+" m³ · 可避免损失 "+F(s.lossM3)+" m³",teal);
+   if(s.extraDrainM3>1e-9||s.leakM3>1e-9)
+    PNote("损失构成：漏水 "+F(s.leakM3)+" m³ · 额外排水 "+F(s.extraDrainM3)+" m³",muted);
+  }
+  void StageScoreBlock(){
+   bool any=false;
+   float[] w={78,110,118,118};
+   var rows=new List<string[]>();
+   for(int i=0;i<5;i++){
+    int from=ManagementScore.StageStart(i),to=ManagementScore.StageEnd(i);
+    bool done=sim.Records.Any(x=>x.day==to)||(to==137&&sim.Completed);
+    if(!done)continue;
+    var s=ManagementScore.Evaluate(sim.Records,Sim.Areas,to,from);
+    if(!any){rows.Add(new[]{"阶段","保障","用水 m³","损失 m³"});any=true;}
+    rows.Add(new[]{Sim.Stage(from),s.ScoreText,F(s.waterM3),F(s.lossM3)});
+   }
+   if(!any)return;
+   PNote("阶段复盘 · 按已完成阶段汇总当前运行",teal);
+   for(int i=0;i<rows.Count;i++)PTable(rows[i],w,i==0?muted:white);
+   PSeparator();
+  }
+ }
+}
