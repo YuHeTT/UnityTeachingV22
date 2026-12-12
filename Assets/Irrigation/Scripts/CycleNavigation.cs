@@ -25,16 +25,20 @@ namespace Irrigation {
    PButton("重要情况暂停："+(attentionPause?"开 · 遇越线/阶段末暂停":"关"),()=>{attentionPause=!attentionPause;Refresh();});PButton("确认快进 · B"+sim.Strategy,()=>StartCoroutine(Jump(pendingTarget)),true);PButton("返回周期进度",()=>OpenView("阶段"));
   }
   IEnumerator Jump(int target){if(busy)yield break;if(target<1||target>137){Notify("目标天数应在1—137之间");yield break;}if(target<=sim.Day){WorkbenchAuthorizeJump(target);yield break;}pendingTarget=target;if(sim.WorkOpen||sim.HasFault){OpenFaultDesk();detailNote="请先处理故障，再继续至第"+target+"天";Refresh();yield break;}
-   if(sim.Running&&!sim.Paused)sim.Pause();busy=true;OpenView("阶段");string stopped="";Notify("正在逐日计算至第"+target+"天");yield return null;
+   if(sim.Running&&!sim.Paused)sim.Pause();busy=true;OpenView("阶段");string stopped="";Notify("正在逐日计算至第"+target+"天");yield return null;try{
    while(sim.Day<target){
     if(sim.WorkOpen||sim.HasFault){stopped="设备故障";break;}
     if(!sim.Finished)sim.AutoDay();
     if(sim.WorkOpen||sim.HasFault){stopped="设备故障";break;}
     if(!sim.Finished){stopped=string.IsNullOrEmpty(sim.LastError)?"当天任务尚未结算":sim.LastError;break;}
-    if(attentionPause){string why=AttentionReason();if(why!=null){stopped=why;break;}}RememberDay();
+    if(attentionPause){string why=AttentionReason();if(why!=null){stopped=why;break;}}
+int previousDay=sim.Day;
+if(!sim.NextDay()){stopped=string.IsNullOrEmpty(sim.LastError)?"无法进入下一天":sim.LastError;break;}
+if(sim.Day<=previousDay){stopped="日期未推进，已停止快进";break;}
+RememberDay();
     if(sim.Day%4==0||sim.Day==target){Notify("已到第"+sim.Day+"天，目标第"+target+"天");Refresh();}yield return null;
    }
-   busy=false;bool arrived=sim.Day==target;if(arrived)pendingTarget=0;string message=arrived?"已到第"+target+"天 · "+Sim.Stage(sim.Day)+"，可以开始当天操作":"已暂停在第"+sim.Day+"天："+stopped+"。原目标第"+target+"天已保留。";
+   }finally{busy=false;}bool arrived=sim.Day==target;if(arrived)pendingTarget=0;string message=arrived?"已到第"+target+"天 · "+Sim.Stage(sim.Day)+"，可以开始当天操作":"已暂停在第"+sim.Day+"天："+stopped+"。原目标第"+target+"天已保留。";
    if(!ExperienceCheckMode())Autosave();OpenView(sim.WorkOpen||sim.HasFault?"故障":"阶段");detailNote=message;Notify(message);Refresh();
   }
  }

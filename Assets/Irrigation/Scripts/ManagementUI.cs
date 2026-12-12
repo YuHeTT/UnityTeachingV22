@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 namespace Irrigation {
@@ -13,6 +13,8 @@ namespace Irrigation {
    PKV("累计用水",F(s.waterM3)+" m³");
    PKV("可避免损失",F(s.lossM3)+" m³");
    PNote("其中主管漏水 "+F(s.leakM3)+" m³ · 灌溉额外排水 "+F(s.extraDrainM3)+" m³",muted);
+   PNote("状态："+s.status+(s.duplicateDays>0?" · 已忽略重复 "+s.duplicateDays+" 天":"")+(s.missingDays>0?" · 缺 "+s.missingDays+" 天":""),s.errors.Count>0?orange:muted);
+   if(s.errors.Count>0)PNote("数据问题："+s.errors[0],orange);
    if(s.Ok&&s.worstZone>=0&&s.zoneScore[s.worstZone]<99.99)
     PNote("当前保障最低："+sim.Zones[s.worstZone].id+"田 "+F(s.zoneScore[s.worstZone])+" 分",orange);
   }
@@ -34,6 +36,7 @@ namespace Irrigation {
     bool done=sim.Records.Any(x=>x.day==to)||(to==137&&sim.Completed);
     if(!done)continue;
     var s=ManagementScore.Evaluate(sim.Records,Sim.Areas,to,from);
+    if(s.days>0&&s.missingDays>0&&!rows.Any()){rows.Add(new[]{"阶段","保障","用水 m³","损失 m³"});rows.Add(new[]{Sim.Stage(from),"记录缺失 "+s.missingDays+" 天","—","—"});continue;}
     if(!any){rows.Add(new[]{"阶段","保障","用水 m³","损失 m³"});any=true;}
     rows.Add(new[]{Sim.Stage(from),s.ScoreText,F(s.waterM3),F(s.lossM3)});
    }

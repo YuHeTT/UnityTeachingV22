@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
+using System.Linq;
+using System.Globalization;
 using UnityEngine;
 
 namespace Irrigation {
@@ -15,7 +18,16 @@ namespace Irrigation {
   }
   IEnumerator ScoreReport(){
    yield return null;
-   string path=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"));
+   string session=null;var args=Environment.GetCommandLineArgs();
+   for(int i=0;i<args.Length-1;i++)if(args[i]=="--session")session=args[i+1];
+   string note=null;
+   if(!string.IsNullOrEmpty(session)&&File.Exists(session)){
+    try{sim=Sim.Restore(File.ReadAllText(session));note="已读取会话 "+session;}catch(Exception e){note="会话读取失败："+e.Message;}
+   }else if(sim.Records.Count==0){
+    note="未指定运行：请用 --session <session.json> 指定要导出的会话。";
+   }
+   string path=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"),session);
+   if(note!=null){Debug.Log("[Score] "+note);File.AppendAllText(path,"\n// "+note+"\n",Encoding.UTF8);}
    Debug.Log("[Score] report "+path);
    yield return new WaitForSeconds(.2f);
    Application.Quit();
@@ -23,7 +35,12 @@ namespace Irrigation {
   IEnumerator ManagementScoreCheck(){
    yield return null;
    var lines=new List<string>();int fails=0;
-   Action<bool,string> A=(ok,msg)=>{lines.Add((ok?"PASS  ":"FAIL  ")+msg);if(!ok)fails++;};
+   string dir0=Path.Combine(Application.dataPath,"..","Verification");Directory.CreateDirectory(dir0);
+   string file0=Path.Combine(dir0,"评分验收.txt");
+   File.WriteAllText(file0,"STARTED "+DateTime.Now.ToString("HH:mm:ss")+"\n",Encoding.UTF8);
+   Action Flush=()=>{try{File.WriteAllText(file0,string.Join("\n",lines)+"\nRESULT "+(fails==0?"PASS":"FAIL "+fails)+"\n",Encoding.UTF8);}catch{}};
+   Action<bool,string> A=(ok,msg)=>{lines.Add((ok?"PASS  ":"FAIL  ")+msg);if(!ok)fails++;Flush();};
+   try{
    var r1=SyntheticRecord(1,5,0,0,10.5,0,1.5);
    var s1=ManagementScore.Evaluate(new List<DayRecord>{r1},Sim.Areas);
    A(Math.Abs(s1.score-100)<1e-6,"第1天无灌溉仍为 100.00（实际 "+s1.score.ToString("F2")+"）");
@@ -58,11 +75,37 @@ namespace Irrigation {
     A(riskFull<=riskZero+1e-12,"供水量增加后风险不上升（"+riskFull.ToString("F6")+" ≤ "+riskZero.ToString("F6")+"）");
     CaptureRecommended();draft[0]="0";RestoreRecommended();
     A(draft[0]==sim.Zones[0].allocated.ToString("F2")||Math.Abs(double.Parse(draft[0])-sim.Zones[0].allocated)<1e-6,"推荐快照可恢复草稿");
-    var last=sim.Records[sim.Records.Count-1];var probe=new DayRecord{day=sim.Day,et0=last.et0,rain=0,leakM3=0,sourceM3=0,zones=(ZoneDay[])last.zones.Clone()};
+    var last=sim.Records[sim.Records.Count-1];var probeZones=last.zones.Select(z=>new ZoneDay{id=z.id,d0=z.d0,dp=z.dp,et=z.et,dend=z.dend,actualRaw=z.actualRaw,raw=z.raw,actualM3=z.actualM3,approvedM3=z.approvedM3,plannedM3=z.plannedM3,need=z.need}).ToArray();var probe=new DayRecord{day=sim.Day,et0=last.et0,rain=0,leakM3=0,sourceM3=0,zones=probeZones};
     probe.zones[0].dend=probe.zones[0].actualRaw+1;sim.Records.Add(probe);
     A(!string.IsNullOrEmpty(AttentionReason()),"越线可触发快进暂停（"+AttentionReason()+"）");
     sim.Records.Remove(probe);
     try{string rep=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"));A(File.Exists(rep)&&File.ReadAllText(rep).Contains("\"score\""),"成绩导出 management_report.json");}catch(Exception e){A(false,"导出异常："+e.Message);}
+   }   // 数据质量：重复、换序、NaN、零预算、漏量预算、跨运行快照、区域化 JSON
+   {
+    var dupBase=SyntheticRecord(9,5,0,0,10.5,0,1.5);
+    var a1=ManagementScore.Evaluate(new List<DayRecord>{dupBase,dupBase},Sim.Areas);
+    A(a1.days==1&&a1.duplicateDays==1,"重复记录只计一次（"+a1.days+" 天）");
+    var swapped=(ZoneDay[])dupBase.zones.Clone();
+    var tmp=swapped[0];swapped[0]=swapped[3];swapped[3]=tmp;
+    var rSwap=new DayRecord{day=9,et0=dupBase.et0,rain=0,leakM3=0,sourceM3=0,zones=swapped};
+    var a2=ManagementScore.Evaluate(new List<DayRecord>{rSwap},Sim.Areas);
+    A(Math.Abs(a2.score-100)<1e-6,"田块换序不影响分数（"+a2.score.ToString("F2")+"）");
+    var bad=SyntheticRecord(10,double.NaN,0,0,0,0,1.5);
+    var a3=ManagementScore.Evaluate(new List<DayRecord>{bad},Sim.Areas);
+    A(a3.errors.Count>0&&a3.ScoreText.Contains("待核对"),"NaN 输入被识别为数据异常");
+    planBudgetSet=true;planBudget=0;string be;
+    var zeroTotals=new double[6];sim.DailySource=0;
+    A(!BudgetValid(zeroTotals,out be)==false,"零预算且无占用时应通过");
+    var over=new double[6];for(int i=0;i<6;i++)over[i]=sim.Zones[i].delivered;
+    sim.DailySource=20;over[0]=25;
+    A(!BudgetValid(over,out be),"已有漏量时预算按源端占用拦截（"+be+"）");
+    sim.DailySource=0;planBudgetSet=false;
+    CaptureRecommended();sim.RunId="other-run";
+    A(!RecommendedValid,"跨运行的旧推荐不再可用");
+    sim.RunId=recommendedRun;
+    var oldC=CultureInfo.CurrentCulture;CultureInfo.CurrentCulture=new CultureInfo("fr-FR");
+    try{string rep=ExportManagementReport(Path.Combine(Application.dataPath,"..","Verification"));string txt=File.ReadAllText(rep);
+     A(txt.Contains("\"score\":")&&!txt.Contains("\"score\": 100,0"),"导出使用不变区域的小数点");}finally{CultureInfo.CurrentCulture=oldC;}
    }   // UI 冒烟：进入周期 → 打开总览（管理成绩块）→ 结算一天 → 打开日结页（结果卡）
    try{
     CloseMenu();StartNewCycle(0,0);OpenView("总体");
@@ -70,6 +113,7 @@ namespace Irrigation {
     sim.AutoDay();if(sim.Finished)sim.NextDay();OpenView("日结");DayScoreCard();
     lines.Add("PASS  UI 路径：总览管理成绩块 / 日结结果卡 / 阶段复盘均可渲染");
    }catch(Exception e){A(false,"UI 路径异常："+e.Message);}
+   }catch(Exception ex){lines.Add("EXCEPTION "+ex.GetType().Name+": "+ex.Message+"\n"+ex.StackTrace);fails++;} 
    lines.Add(fails==0?"RESULT PASS":"RESULT FAIL "+fails);
    string dir=Path.Combine(Application.dataPath,"..","Verification");Directory.CreateDirectory(dir);
    File.WriteAllText(Path.Combine(dir,"评分验收.txt"),string.Join("\n",lines),System.Text.Encoding.UTF8);

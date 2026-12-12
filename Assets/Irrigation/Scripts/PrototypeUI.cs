@@ -17,7 +17,7 @@ namespace Irrigation {
   string tab="场景总览",toast="系统就绪",exportPath="";int selected,step;double speed=600;bool busy,pausedWall;
   float refreshAt;List<ComparisonResult> comparisons; RawImage worldImage;
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot(){if(FindObjectOfType<PrototypeUI>()==null)new GameObject("IrrigationPrototype").AddComponent<PrototypeUI>();}
-  void Awake(){
+  bool testMode;void Awake(){var cli=Environment.GetCommandLineArgs();testMode=cli.Contains("--score-check")||cli.Contains("--score-report")||cli.Contains("--assembly-scene-check")||cli.Contains("--assembly-operations-check")||cli.Contains("--smoke")||cli.Contains("--operations-check");
    Application.targetFrameRate=60;QualitySettings.vSyncCount=0;Application.runInBackground=true;
    font=Resources.Load<Font>("Chinese");if(font==null)font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",20);
    BuildWorld();BuildWorldTeaching();try{sim=Sim.Load();}catch(Exception error){InputFailureScreen(error);return;}sim.TeachingMode=false;EnsureOperations();EnableLiveEvents();BuildShell();BuildExperience();ApplyEquipmentModels();Refresh();StartCoroutine(ReadyMarker());
@@ -190,7 +190,7 @@ namespace Irrigation {
   }
   void ConfirmReset(){Clear(overlay);var p=Panel(overlay,"Reset",470,340,660,265,surface);Label(p,"重新载入案例？",26,24,600,38,27,white,true);Label(p,"已导出的文件会保留，当前未导出体验将重新开始。",26,90,600,60,19,muted);Button(p,"先导出",26,190,185,43,()=>{Export();Clear(overlay);});Button(p,"重置案例",230,190,185,43,()=>{sim.Save(Path.Combine(Application.persistentDataPath,"History",sim.RunId));bool teaching=sim.TeachingMode;sim.Reset();sim.TeachingMode=teaching;selected=0;draftDay=-1;pendingTarget=0;OpenView("田地");RememberDay();Clear(overlay);tab="场景总览";comparisons=null;step=0;},true);Button(p,"取消",434,190,185,43,()=>Clear(overlay));}
   void Export(){exportPath=sim.Export(Path.Combine(Application.persistentDataPath,"Exports",DateTime.Now.ToString("yyyyMMdd_HHmmss")));Notify("已导出CSV、输入快照与日志："+exportPath);Application.OpenURL(exportPath);}
-  void Autosave(){sim.Save(Path.Combine(Application.persistentDataPath,sim.FormalRun?"Autosave":"PracticeAutosave"));sim.Save(Path.Combine(Application.persistentDataPath,CheckpointSlot));}
+  void Autosave(){if(testMode)return;sim.Save(Path.Combine(Application.persistentDataPath,sim.FormalRun?"Autosave":"PracticeAutosave"));sim.Save(Path.Combine(Application.persistentDataPath,CheckpointSlot));}
   void ExportComparison(){if(comparisons==null)return;string dir=Path.Combine(Application.persistentDataPath,"Comparison");Directory.CreateDirectory(dir);var l=new List<string>{"strategy,source_m3,stress_fraction,pump_hours,max_storage_residual_mm"};l.AddRange(comparisons.Select(c=>c.strategy+","+F(c.volume)+","+c.stress.ToString("G17",System.Globalization.CultureInfo.InvariantCulture)+","+F(c.hours)+","+c.maxStorageResidual.ToString("G17",System.Globalization.CultureInfo.InvariantCulture)));File.WriteAllLines(Path.Combine(dir,"comparison.csv"),l,System.Text.Encoding.UTF8);File.WriteAllText(Path.Combine(dir,"comparison_complete.json"),JsonUtility.ToJson(new CompleteComparison{results=comparisons.ToArray()},true),System.Text.Encoding.UTF8);sim.ComparisonExported=true;sim.AssessReport();Notify("已导出："+dir);}
   void LoadCheckpoint(){
    string path=Path.Combine(Application.persistentDataPath,CheckpointSlot,"session.json");if(!File.Exists(path)){Notify("请先保存完整快照。");return;}

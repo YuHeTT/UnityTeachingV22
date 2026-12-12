@@ -35,8 +35,16 @@ namespace Irrigation {
    return list;
   }
   public static double MaxRisk(List<DayProjection> rows,out int first){
-   first=999;double risk=0;
-   for(int k=0;k<rows.Count;k++){var p=rows[k];if(!p.available)continue;if(p.breach&&first==999)first=k;risk=Math.Max(risk,p.risk);}
+   int expected,available;
+   return MaxRisk(rows,out expected,out available,out first);
+  }
+  // 同时返回窗口天数与有效预报天数，供界面区分“安全”与“预报缺失”
+  public static double MaxRisk(List<DayProjection> rows,out int expected,out int available,out int first){
+   expected=rows.Count;available=0;first=999;double risk=0;
+   for(int k=0;k<rows.Count;k++){
+    var p=rows[k];if(!p.available)continue;available++;
+    if(p.breach&&first==999)first=k;risk=Math.Max(risk,p.risk);
+   }
    return risk;
   }
  }

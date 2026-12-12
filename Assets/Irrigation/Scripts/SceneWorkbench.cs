@@ -120,8 +120,8 @@ namespace Irrigation {
   void ManualDetail(){PTitle("六区手动水量");PKV("编辑内容","各田今日计划总量");PKV("计划要求","新总量不低于实际已供量");if(!sim.Prepared||sim.Finished){PNote("请在今日采集完成且未日结时编辑。");return;}
    if(draftDay!=sim.Day){draftDay=sim.Day;for(int i=0;i<6;i++)draft[i]=sim.Zones[i].allocated.ToString("F2");}
    for(int i=0;i<6;i++){int id=i;var z=sim.Zones[i];PKV(z.id+"田 · 已供",F(z.delivered)+" m³");var input=NumberInput(detailContent,draft[i]??"0",22,cy,546);input.onValueChanged.AddListener(v=>draft[id]=v);cy+=53;}
-   var budget=NumberInput(detailContent,planBudget>0?planBudget.ToString("F1"):sim.Quota.ToString("F1"),22,cy,546);budget.onValueChanged.AddListener(v=>{double b;if(double.TryParse(v,out b)&&b>=0)planBudget=b;});cy+=53;
-PButton("恢复系统推荐",RestoreRecommended);PreviewBlock();PButton("校验并提交",()=>{var totals=new double[6];for(int i=0;i<6;i++){if(!double.TryParse(draft[i],out totals[i])){detailNote="请填写六区有效水量。";return;}if(totals[i]<0){detailNote="水量不能为负数。";return;}if(Math.Abs(totals[i]-sim.Zones[i].delivered)<.005)totals[i]=sim.Zones[i].delivered;}if(planBudget>0&&totals.Sum()>planBudget+1e-6){detailNote="超出本次计划用水上限 "+F(planBudget)+" m³，请调整后提交。";return;}if(sim.SetManual(totals))OpenView("排程");else detailNote=sim.LastError;},true);
+   var budget=NumberInput(detailContent,(planBudgetSet?planBudget:sim.Quota).ToString("F1"),22,cy,546);budget.onValueChanged.AddListener(v=>{double b;if(double.TryParse(v,out b)&&b>=0&&!double.IsNaN(b)&&!double.IsInfinity(b)){planBudget=b;planBudgetSet=true;}});cy+=53;
+PButton("恢复系统推荐",RestoreRecommended);PreviewBlock();PButton("校验并提交",()=>{var totals=DraftTotals();if(totals==null)return;string budgetError;if(!BudgetValid(totals,out budgetError)){detailNote=budgetError;return;}if(sim.SetManual(totals))OpenView("排程");else detailNote=sim.LastError;},true);
   }
   void DeviceDetail(){var t=DeviceSimulator.Read(sim);PTitle(view=="阀门"?sim.Zones[selected].id+"田 · 分区阀门":view=="泵站"?"泵站 · 供水监控":"供水设备");
    if(sim.WorkOpen)PNote(sim.WorkOrder.target+"异常，正在故障处置中心处理。",red);else if(sim.HasFault)PNote("设备告警",red);else if(sim.EventKey=="quota"&&sim.EventState=="active")PNote("水源限供 · 今日额度240.00 m³",orange);
