@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 namespace Irrigation {
  // 管理成绩的界面挂接：总体摘要、日结结果卡、阶段复盘
  public partial class PrototypeUI {
-  ScoreSummary OverallScore(){return ManagementScore.Evaluate(sim.Records,Sim.Areas,137,1);}
+  ScoreSummary OverallScore(){return ManagementScore.Evaluate(sim.Records,Sim.Areas,137,Math.Max(1,evaluationStartDay));}
   void ManagementBlock(){
    var s=OverallScore();
    PSeparator();
@@ -15,7 +16,7 @@ namespace Irrigation {
    PNote("其中主管漏水 "+F(s.leakM3)+" m³ · 灌溉额外排水 "+F(s.extraDrainM3)+" m³",muted);
    PNote("状态："+s.status+(s.duplicateDays>0?" · 已忽略重复 "+s.duplicateDays+" 天":"")+(s.missingDays>0?" · 缺 "+s.missingDays+" 天":""),s.errors.Count>0?orange:muted);
    if(s.errors.Count>0)PNote("数据问题："+s.errors[0],orange);
-   if(s.Ok&&s.worstZone>=0&&s.zoneScore[s.worstZone]<99.99)
+   PButton("查看管理成绩",()=>OpenView("成绩"));
     PNote("当前保障最低："+sim.Zones[s.worstZone].id+"田 "+F(s.zoneScore[s.worstZone])+" 分",orange);
   }
   void DayScoreCard(){
