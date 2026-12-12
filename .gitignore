@@ -135,3 +135,4 @@ secrets.json
 
 # 自检与验收输出
 /Verification/
+/Docs/v3.6_审查回归/offline.exe
