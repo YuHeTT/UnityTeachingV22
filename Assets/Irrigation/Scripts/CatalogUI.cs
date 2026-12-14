@@ -9,7 +9,7 @@ namespace Irrigation {
   void ShowParameters(int page=0){
    var data=JsonUtility.FromJson<ParameterCatalog>(Resources.Load<TextAsset>("ParameterCatalog").text);
    var p=Modal("参数目录 · 保留方案106行",850);
-   Label(p,"本页只读。校赛固定场景按第6.1章运行；额度、策略和水量在排程页修改。",26,102,970,54,18,muted);
+   Label(p,"",26,102,970,54,18,muted);
    for(int k=0;k<4;k++){
     int index=page*4+k;if(index>=data.rows.Length)break;var row=data.rows[index];float y=170+k*137;
     Label(p,row.row+". "+row.name+"  /  "+row.module,26,y,970,31,21,teal,true);
@@ -24,7 +24,7 @@ namespace Irrigation {
    string name="春玉米灌区移动监测与限水调度开发方案_v2.2_校赛教学版.docx";
    string path=Path.Combine(Application.dataPath,"..","Docs",name);
    if(!File.Exists(path))path=Path.GetFullPath(Path.Combine(Application.dataPath,"../Docs",name));
-   if(File.Exists(path))Application.OpenURL(new Uri(path).AbsoluteUri);else Notify("完整方案位于工程根目录 Docs 文件夹。");
+   if(File.Exists(path))Application.OpenURL(new Uri(path).AbsoluteUri);else Notify("方案文件未找到。");
   }
  }
 }

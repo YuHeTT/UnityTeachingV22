@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -19,6 +19,7 @@ namespace Irrigation {
   readonly int[] breachStart=new int[6];
 
   void ResetManagementContext(){
+   jumpStrategy=-1;
    recommendedM3=null;recommendedDay=-1;recommendedRun="";recommendedVersion=-1;
    planBudgetSet=false;planBudget=-1;
    ResetAttentionState();
@@ -72,7 +73,7 @@ namespace Irrigation {
    if(!sim.Prepared||sim.Finished)return;
    var totals=DraftTotals(silent:true);
    if(totals==null){
-    PNote("草稿未通过校验，暂不能预测（可为负、非数或低于已供）。",orange);
+    PNote("请检查供水量，填写有效数值且不低于已供量。",orange);
     return;
    }
    int i=selected;var z=sim.Zones[i];
@@ -167,7 +168,7 @@ namespace Irrigation {
    var sb=new StringBuilder();
    sb.AppendLine("{");
    sb.AppendLine("  \"schemaVersion\": 1,");
-   sb.AppendLine("  \"scoreRuleVersion\": 1,");
+   sb.AppendLine("  \"scoreRuleVersion\": 2,");
    sb.AppendLine("  \"runId\": "+Json(sim.RunId)+",");
    sb.AppendLine("  \"caseId\": "+Json(sim.CaseId)+",");
    sb.AppendLine("  \"sessionPath\": "+Json(sessionPath??"")+",");
@@ -181,6 +182,8 @@ namespace Irrigation {
    sb.AppendLine("  \"potentialM3\": "+Num(s.potentialM3,ci)+",");
    sb.AppendLine("  \"actualM3\": "+Num(s.actualM3,ci)+",");
    sb.AppendLine("  \"score\": "+Num(double.IsNaN(s.score)?double.NaN:s.score,ci)+",");
+   sb.AppendLine("  \"managementScore\": "+Num(s.ManagementValue,ci)+",");
+   sb.AppendLine("  \"lossFraction\": "+Num(s.LossFraction,ci)+",");
    sb.AppendLine("  \"waterM3\": "+Num(s.waterM3,ci)+",");
    sb.AppendLine("  \"leakM3\": "+Num(s.leakM3,ci)+",");
    sb.AppendLine("  \"extraDrainM3\": "+Num(s.extraDrainM3,ci)+",");

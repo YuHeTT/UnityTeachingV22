@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -27,23 +27,28 @@ namespace Irrigation {
    var s=CurrentScore();
    PTitle("管理成绩");
    PKV("统计范围","第"+ScoreFromDay+"—"+(sim.Finished?sim.Day:sim.Day-1)+"天");
+   PKV("管理得分",s.ManagementText,s.Ok?teal:orange);
+   PKV("可避免损失率",F(s.LossFraction*100)+" %");
+   PNote("管理得分 = 供水保障 ×（1 − 可避免损失率）");
+   PNote("可避免损失率 =（主管漏水 + 灌溉额外排水）÷ 源端取水量。结果限定在0%至100%。");
+   PNote("没有取水且没有损失时，损失率记为0%。缺水会降低保障分。");
    PKV("供水保障",s.ScoreText,s.Ok?teal:orange);
    PKV("累计用水",F(s.waterM3)+" m³");
    PKV("可避免损失",F(s.lossM3)+" m³");
    PNote("损失构成：主管漏水 "+F(s.leakM3)+" m³ · 额外排水 "+F(s.extraDrainM3)+" m³；状态 "+s.status,s.errors.Count>0?orange:muted);
    if(s.errors.Count>0)PNote("数据问题："+s.errors[0],orange);
    PSeparator();
-   PNote("每日保障（近 10 个已结算日）",teal);
+   PNote("每日管理得分（近 10 个已结算日）",teal);
    var recent=sim.Records.Where(r=>r.day>=ScoreFromDay).OrderBy(r=>r.day).ToList();
    int from=Math.Max(0,recent.Count-10);
    for(int i=from;i<recent.Count;i++){
     var one=ManagementScore.Evaluate(new List<DayRecord>{recent[i]},Sim.Areas,recent[i].day,recent[i].day);
-    float frac=one.hasDemand?(float)Mathf.Clamp01((float)(one.score/100.0)):0f;
-    var row=Rect(detailContent,"ScoreBar_"+i,22,cy,546,16);
-    Panel(row,"Bg",0,4,546,8,line);
-    Panel(row,"Fill",0,4,Mathf.Max(2,540*frac),8,one.Ok?teal:orange);
-    Label(row,"D"+recent[i].day+"  "+one.ScoreText,0,-4,300,18,12,muted);
-    cy+=18;
+    float frac=one.hasDemand?(float)Mathf.Clamp01((float)(one.ManagementValue/100.0)):0f;
+    var row=Rect(detailContent,"ScoreBar_"+i,22,cy,546,33);
+    Panel(row,"Bg",0,24,546,5,line);
+    Panel(row,"Fill",0,24,Mathf.Max(2,546*frac),5,one.Ok?teal:orange);
+    Label(row,"D"+recent[i].day+"  "+one.ManagementText,0,0,500,22,14,muted);
+    cy+=38;
    }
    PSeparator();
    PNote("各田保障",teal);

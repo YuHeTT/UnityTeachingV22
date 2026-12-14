@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -54,6 +54,10 @@ namespace Irrigation {
    var r4=SyntheticRecord(4,5,0,12,10.5,4.8,1.5);
    var s4=ManagementScore.Evaluate(new List<DayRecord>{r4},Sim.Areas);
    A(Math.Abs(s4.lossM3-(12+48))<1e-6,"漏水与排水不重复（损失 "+s4.lossM3.ToString("F2")+"）");
+   var lossCase=SyntheticRecord(5,5,0,20,10.5,0,1.5);lossCase.sourceM3=100;
+   var lossScore=ManagementScore.Evaluate(new[]{lossCase},Sim.Areas,5,5);
+   A(Math.Abs(lossScore.score-100)<1e-6&&Math.Abs(lossScore.ManagementValue-80)<1e-6,"保障100、损失20%时管理得分80");
+   A(Math.Abs(s1.ManagementValue-100)<1e-6,"无取水且无损失，管理得分保留保障值");
    var sAll=ManagementScore.Evaluate(new List<DayRecord>{r1,r2,r3,r4},Sim.Areas);
    A(sAll.days==4&&Math.Abs(sAll.lossM3-(12+48+48))<1e-6,"多日汇总：漏水一次 + 两天排水（"+sAll.lossM3.ToString("F2")+"）");
    try{

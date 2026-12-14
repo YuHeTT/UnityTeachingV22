@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -15,6 +15,14 @@ namespace Irrigation {
   public int worstZone=-1;
   public List<string> errors=new List<string>();
   public bool Ok{get{return days>0&&hasDemand&&errors.Count==0;}}
+  public double LossFraction {
+   get {
+    if(waterM3>1e-9)return Math.Min(1.0,Math.Max(0.0,lossM3/waterM3));
+    return lossM3>1e-9?1.0:0.0;
+   }
+  }
+  public double ManagementValue {get{return hasDemand?score*(1.0-LossFraction):double.NaN;}}
+  public string ManagementText {get{return Ok?ManagementValue.ToString("F2")+" 分":ScoreText;}}
   public string ScoreText{get{
    if(days==0)return "等待首次日结";
    if(errors.Count>0)return "成绩数据待核对";

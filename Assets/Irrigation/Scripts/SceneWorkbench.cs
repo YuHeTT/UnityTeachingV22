@@ -19,7 +19,7 @@ namespace Irrigation {
    root=canvas.GetComponent<RectTransform>();Panel(root,"Background",0,0,1600,1000,bg);
    if(FindObjectOfType<EventSystem>()==null)new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
    Label(root,"FIELD / FLOW",24,23,230,32,24,teal,true);Label(root,"春玉米 · 移动监测与限水调度",275,23,920,40,28,white,true);
-   Label(root,"校赛教学合成数据 · 日尺度模型",276,62,800,18,12,muted);Button(root,"生长阶段",1290,22,128,40,()=>OpenView("阶段"));Button(root,"更多",1438,22,142,40,()=>OpenView("更多"));
+   Label(root,"",276,62,800,18,12,muted);Button(root,"生长阶段",1290,22,128,40,()=>OpenView("阶段"));Button(root,"更多",1438,22,142,40,()=>OpenView("更多"));
    metrics=Rect(root,"TopStatus",20,82,1560,68);bottom=Rect(root,"Status",20,963,1560,30);
    string[] nav={"总体概览","天气与预报","灌溉调度","设备运行","日结账本","策略评估"};string[] keys={"总体","天气","排程","设备","日结","报告"};
    for(int i=0;i<nav.Length;i++){string key=keys[i];Button(root,nav[i],20+i*160,166,148,35,()=>OpenView(key));}
@@ -28,7 +28,7 @@ namespace Irrigation {
    cam.targetTexture=null;texture.Release();texture=new RenderTexture(1120,804,24);cam.targetTexture=texture;worldImage.texture=texture;
    mapLabels=Rect(mapView,"ObjectLabels",0,0,950,682);
    var trigger=mapView.gameObject.AddComponent<EventTrigger>();var click=new EventTrigger.Entry{eventID=EventTriggerType.PointerClick};click.callback.AddListener(e=>PickWorkbench((PointerEventData)e));trigger.triggers.Add(click);
-   Label(body,"布局示意 · 点击对象查看 / 滚轮缩放；采集后绿未越阈、棕越阈",18,697,914,25,15,muted);
+   Label(body,"点击田块查看状态 · 滚轮缩放",18,697,914,25,15,muted);
    aside=Panel(root,"ObjectInspector",990,166,590,778,surface);
    var viewport=Rect(aside,"DetailViewport",0,60,590,718);viewport.gameObject.AddComponent<Image>().color=surface;viewport.gameObject.AddComponent<RectMask2D>();
    detailContent=Rect(viewport,"DetailContent",0,0,590,1200);detailScroll=aside.gameObject.AddComponent<ScrollRect>();detailScroll.viewport=viewport;detailScroll.content=detailContent;detailScroll.horizontal=false;detailScroll.movementType=ScrollRect.MovementType.Clamped;detailScroll.scrollSensitivity=28;
@@ -57,7 +57,7 @@ namespace Irrigation {
    for(int i=0;i<6;i++){var v=valves[i];var pos=cam.WorldToViewportPoint(v.position);Button(mapLabels,sim.Zones[i].id+"阀",pos.x*mapView.rect.width-24,(1-pos.y)*mapView.rect.height-12,48,24,()=>SelectObject("阀门",Array.IndexOf(valves,v)),view=="阀门"&&i==selected).GetComponentInChildren<Text>().fontSize=12;}
    DrawAlarms();if(editing){UpdateWorld();return;}float old=view==renderedView?Math.Max(0,detailContent.anchoredPosition.y):0;Clear(detailContent);cy=14;hasDetailTitle=false;
    if(!string.IsNullOrEmpty(detailNote))PNote(detailNote,orange);
-   if(sim.TeachingMode)PNote("教学 "+(sim.Lesson+1)+" / 5 · "+sim.Score+"分\n"+Sim.Goals[sim.Lesson],teal);switch(view){case "田地":FieldDetail();break;case "移动站":StationDetail();break;case "气象站":WeatherDetail(true);break;case "天气":WeatherDetail(false);break;case "排程":ScheduleDetail();break;case "设备":case "泵站":case "阀门":DeviceDetail();break;case "日结":LedgerDetail();break;case "报告":ReportDetail();break;case "算例":MatrixDetail();break;case "手动":ManualDetail();break;case "阶段":StageDetail();break;case "成绩":ScoreDetail();break;case "快进授权":JumpConsent();break;case "更多":OptionsDetail();break;case "事件":case "故障":FaultDesk();break;case "停止确认":StopConfirm();break;case "机器人":case "无人机":FleetDetail();break;default:OverviewDetail();break;}
+   if(sim.TeachingMode)PNote("教学任务 "+(sim.Lesson+1)+" / 5\n"+Sim.Goals[sim.Lesson],teal);switch(view){case "田地":FieldDetail();break;case "移动站":StationDetail();break;case "气象站":WeatherDetail(true);break;case "天气":WeatherDetail(false);break;case "排程":ScheduleDetail();break;case "设备":case "泵站":case "阀门":DeviceDetail();break;case "日结":LedgerDetail();break;case "报告":ReportDetail();break;case "算例":MatrixDetail();break;case "手动":ManualDetail();break;case "阶段":StageDetail();break;case "成绩":ScoreDetail();break;case "快进授权":JumpConsent();break;case "更多":OptionsDetail();break;case "事件":case "故障":FaultDesk();break;case "停止确认":StopConfirm();break;case "机器人":case "无人机":FleetDetail();break;default:OverviewDetail();break;}
 
    float visible=FitInspector();detailContent.sizeDelta=new Vector2(590,Math.Max(visible,cy+20));Canvas.ForceUpdateCanvases();detailScroll.StopMovement();detailContent.anchoredPosition=new Vector2(0,Mathf.Clamp(old,0,Mathf.Max(0,detailContent.rect.height-visible)));renderedView=view;UpdateWorld();
   }
@@ -102,7 +102,7 @@ namespace Irrigation {
    float[] widths={54,134,134,224};PTable(new[]{"田块",sim.Finished?"日末缺水 mm":"巡检缺水 mm","预警线 mm","当前状态"},widths,muted);
    foreach(var z in sim.Zones){double raw=sim.Finished?z.actualRaw:z.raw;PTable(new[]{z.id+"田",sim.Prepared&&sim.SoilReadingUsable(Array.IndexOf(sim.Zones,z))?F(z.FiniteD()):"—",sim.Prepared?F(raw):"—",!sim.SoilReadingUsable(Array.IndexOf(sim.Zones,z))?"数据待复测":!sim.Prepared?"待巡检":z.FiniteD()>raw?"缺水告警":sim.NeedsAction(z,sim.Strategy)?"建议补水":"水分安全"},widths,sim.Prepared&&z.FiniteD()>raw?orange:white);}
   }
-  void ScheduleDetail(){PTitle("任务与灌溉调度");if(sim.WorkOpen){PNote("当前故障工单未完成，受影响数据已停用。",red);PButton("前往故障处置",OpenFaultDesk,true);return;}DrawMissionControls();PKV("排程方式",sim.DailyZone>1e-8?"已供水保持不变，只安排剩余部分":"尚未供水，安排今天的用水");
+  void ScheduleDetail(){PTitle("任务与灌溉调度");if(sim.WorkOpen){PNote("当前故障工单未完成，受影响数据已停用。",red);PButton("前往故障处置",OpenFaultDesk,true);return;}DrawMissionControls();PKV("排程方式",sim.DailyZone>1e-8?"重排剩余任务":"首次安排今日供水");
    PKV("实际已供水",F(sim.DailyZone)+" m³");PKV("剩余水源额度",F(Math.Max(0,sim.Quota-sim.DailySource))+" m³");PKV("剩余供水窗口",F(Math.Max(0,10-sim.ClockSeconds/3600))+" h");
    string[] names={"B0 · 轮换补水","B1 · 今日监测","B2 · 三日预测"};for(int i=0;i<3;i++){int strategy=i;Button(detailContent,names[i],22+i*184,cy,178,37,()=>{sim.Strategy=strategy;sim.Invalidate("切换策略");},sim.Strategy==i,!sim.Finished&&(!sim.Running||sim.Paused));}cy+=49;
    PKV("当前策略",names[sim.Strategy]);if(sim.ForecastFallbackReason!="")PNote("预报暂缺，本次使用今日监测策略",orange);
@@ -135,12 +135,12 @@ PButton("恢复系统推荐",RestoreRecommended);PreviewBlock();PButton("校验�
   void LedgerDetail(){PTitle("今日记录 · "+sim.Zones[selected].id+"田");if(!sim.Finished){PKV("日结状态","等待今日供水完成");MainAction();return;}DayScoreCard();PostDayCompare();var z=sim.Zones[selected];
    PKV("日初缺水量",F(z.d0)+" mm");PKV("缺水预警线",F(z.actualRaw)+" mm");PKV("今日降雨量",F(sim.Today.rain_mm)+" mm");PKV("灌溉进入根区水量",F(z.delivered*1000*Sim.E/z.area)+" mm");PKV("实际蒸散耗水",F(z.et)+" mm");PKV("深层排水量",F(z.dp)+" mm");PKV("日末缺水量",F(z.dend)+" mm",teal);PKV("批准供水量",F(z.approvedM3)+" m³");PKV("实际供水量",F(z.delivered)+" m³");PKV("水量核对",Math.Abs(z.storageResidual)<=1e-6&&Math.Abs(sim.DailySource-sim.DailyZone-sim.DailyLeak)<=1e-6&&Math.Abs(sim.SeasonResidual(z))<=1e-6?"通过":"异常");MainAction();PButton("查看下一块田",()=>selected=(selected+1)%6);PButton("导出完整运行记录",Export);
   }
-  void ReportDetail(){if(!sim.CanEvaluate&&!ExperienceCheckMode()){PTitle("周期评估尚未解锁");return;}PTitle("策略与公平性评估");CycleResultCharts();BaselineCharts();PKV("对照场景","基准天气 · 独立全季运行");PButton("运行三策略全季比较",()=>StartCoroutine(CompareAll()),true,!sim.Running||sim.Paused);PButton("运行六组十八算例",()=>StartCoroutine(RunMatrix()),false,!sim.Running||sim.Paused);PButton("独立噪声评价（10种子）",()=>StartCoroutine(RunNoiseStudy()),false,!sim.Running||sim.Paused);if(sim.Running&&!sim.Paused)PNote("供水中，请先暂停或完成供水，再启动独立评估。");
+  void ReportDetail(){if(!sim.CanEvaluate&&!ExperienceCheckMode()){PTitle("周期评估尚未解锁");return;}PTitle("策略与公平性评估");PTitle("你的本次运行成绩");ManagementBlock();CycleResultCharts();PTitle("三策略基准对照");PNote("下方对照独立运行：原始天气、相同初始土壤、每日600 m³额度。你的人工调整和随机事件记录保存在上方当前运行结果。");BaselineCharts();PKV("对照场景","标准输入 · 独立137天运行");PButton("运行三策略全季比较",()=>StartCoroutine(CompareAll()),true,!sim.Running||sim.Paused);PButton("运行六组十八算例",()=>StartCoroutine(RunMatrix()),false,!sim.Running||sim.Paused);PButton("独立噪声评价（10种子）",()=>StartCoroutine(RunNoiseStudy()),false,!sim.Running||sim.Paused);if(sim.Running&&!sim.Paused)PNote("供水中，请先暂停或完成供水，再启动独立评估。");
    if(comparisons!=null){double baseline=comparisons[0].volume;foreach(var r in comparisons){PTitle(r.strategy);PKV("源端用水 / 泵时",F(r.volume)+" m³ / "+F(r.hours)+" h");PKV("面积加权越阈比例",F(r.stress*100)+" %");PKV("相对B0节水",baseline>0?F((baseline-r.volume)/baseline*100)+" %":"基准为零");PKV("累计风险严重程度",F(r.severity));PKV("输配损失 / 排水",F(r.loss)+" / "+F(r.drainage)+" m³");PKV("最差分区",((char)('A'+r.worstZone))+"田");for(int i=0;i<6;i++)PKV(((char)('A'+i))+"田 越阈 / 连续未供水",r.stressDays[i]+" / "+r.dryStreak[i]+" 日");PKV("最大计划执行误差",F(r.maxExecutionError*100)+" %");}sim.ComparisonViewed=true;sim.AssessReport();PButton("导出比较结果",ExportComparison);}
    if(!string.IsNullOrEmpty(noiseReport))PNote(noiseReport);
   }
   void EventsDetail(){FaultDesk();}
-  void OptionsDetail(){PTitle("更多操作");PButton("返回开始菜单",ShowStartMenu);PButton("青禾教学",()=>BeginGuide("基础"));PButton("故障处理演练",()=>StartCoroutine(BeginFaultPractice()));PButton("任务派遣",DispatchPatrol);PButton("保存完整快照",()=>{detailNote=sim.Save(Path.Combine(Application.persistentDataPath,CheckpointSlot));});PButton("读取完整快照",LoadCheckpoint);PButton("导出完整报告与审批记录",Export);PButton("重置（原运行保存）",ConfirmReset);PButton("B0 / B1 / B2 讲解",()=>BeginGuide("策略"));PButton("参数与公式说明",Glossary);PButton("关于本系统",ProductAbout);}
+  void OptionsDetail(){PTitle("更多操作");PButton("返回开始菜单",ShowStartMenu);PButton("重新查看教学",()=>BeginGuide("基础"));PSeparator();PTitle("进度管理");PButton("保存当前进度",()=>{detailNote=sim.Save(Path.Combine(Application.persistentDataPath,CheckpointSlot));});PButton("读取已保存进度",LoadCheckpoint);PButton("重新开始（保留原进度）",ConfirmReset);PSeparator();PButton("关于本系统",ProductAbout);}
  }
 }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,7 +20,7 @@ namespace Irrigation {
    Button(p,"取消",1160,32,195,42,()=>{bool back=pendingNewRun;pendingNewRun=false;CloseEquipment();if(back)ShowStartMenu();});BuildEquipmentPreview();
   }
   RenderTexture GetEquipmentTexture(){if(equipmentTexture==null){equipmentTexture=new RenderTexture(720,565,24);var cameraObject=new GameObject("EquipmentPreviewCamera");equipmentCamera=cameraObject.AddComponent<Camera>();equipmentCamera.targetTexture=equipmentTexture;equipmentCamera.cullingMask=1<<30;equipmentCamera.clearFlags=CameraClearFlags.SolidColor;equipmentCamera.backgroundColor=new Color(.025f,.08f,.12f,.12f);equipmentCamera.transform.position=new Vector3(307,6,292);equipmentCamera.transform.LookAt(new Vector3(300,1.5f,300));equipmentCamera.orthographic=true;equipmentCamera.orthographicSize=4.5f;equipmentCamera.farClipPlane=40;cam.cullingMask&=~(1<<30);var l=new GameObject("PreviewLight").AddComponent<Light>();l.type=LightType.Directional;l.intensity=1.2f;l.cullingMask=1<<30;l.transform.rotation=Quaternion.Euler(45,-30,0);}equipmentCamera.enabled=true;return equipmentTexture;}
-  void BuildEquipmentPreview(){if(equipmentPreview!=null)Destroy(equipmentPreview.gameObject);equipmentPreview=new GameObject("PreviewEquipment").transform;equipmentPreview.position=new Vector3(300,1,300);BuildEquipmentBody(equipmentPreview,choosingDrone,choosingDrone?selectedDrone:selectedRobot,true);equipmentPreview.rotation=Quaternion.Euler(0,25,0);}
+  void BuildEquipmentPreview(){if(equipmentPreview!=null)Destroy(equipmentPreview.gameObject);equipmentPreview=new GameObject("PreviewEquipment").transform;equipmentPreview.position=new Vector3(300,1,300);BuildEquipmentBody(equipmentPreview,choosingDrone,choosingDrone?selectedDrone:selectedRobot,true);equipmentPreview.rotation=Quaternion.Euler(0,25,0);var rs=equipmentPreview.GetComponentsInChildren<Renderer>();if(rs.Length>0){var b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);equipmentCamera.transform.position=b.center+new Vector3(5,3,-6);equipmentCamera.transform.LookAt(b.center);equipmentCamera.orthographicSize=Mathf.Max(.85f,b.extents.magnitude*.95f);}}
   void CloseEquipment(){equipmentOpen=false;if(mascot!=null&&!menuOpen&&!guideOpen)mascot.gameObject.SetActive(true);if(guideOpen&&guideLayer!=null)guideLayer.gameObject.SetActive(true);if(equipmentCamera!=null)equipmentCamera.enabled=false;if(experienceLayer!=null){Clear(experienceLayer);experienceLayer.gameObject.SetActive(false);}if(equipmentPreview!=null)Destroy(equipmentPreview.gameObject);}
   void UpdateEquipmentPreview(){if(equipmentOpen&&equipmentPreview!=null)equipmentPreview.Rotate(0,Time.unscaledDeltaTime*8,0);}
   void Part(Transform parent,string name,Vector3 pos,Vector3 scale,Color color,bool preview){var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=name;o.transform.SetParent(parent,false);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material=Mat(color);if(preview){o.layer=30;Destroy(o.GetComponent<Collider>());}}
@@ -28,7 +28,7 @@ namespace Irrigation {
   void BuildEquipmentBody(Transform parent,bool air,int type,bool preview){
    string key=air?(type==0?"巡田无人机":"冠层巡查无人机"):(type==0?"巡检机器人":"检修机器人");
    if(ArtModels.Exists(key)){
-    float w=air?4.2f:2.4f,h=air?1.5f:1.9f,d=air?4.2f:2.9f;
+    float w=air?1.65f:1.05f,h=air?.60f:.90f,d=air?1.65f:1.30f;
     Vector3 center=parent.position+(air?new Vector3(0,.05f,0):new Vector3(0,h*.5f-.5f,0));
     var holder=ArtModels.Place(parent,key,center,new Vector3(w,h,d),Fit.Footprint);
     if(holder!=null){
@@ -48,7 +48,7 @@ namespace Irrigation {
     actor.localScale=Vector3.one;
     bool air=actor==drone||actor==surveyDrone;int kind=actor==repairRobot||actor==surveyDrone?1:0;
     var col=actor.GetComponent<BoxCollider>();
-    if(col!=null){col.size=air?new Vector3(4.2f,1.4f,4.2f):new Vector3(2.2f,1.8f,2.2f);col.center=new Vector3(0,air?0:.9f,0);}
+    if(col!=null){col.size=air?new Vector3(1.65f,.65f,1.65f):new Vector3(1.05f,.95f,1.30f);col.center=new Vector3(0,air?0:-.025f,0);}
     BuildEquipmentBody(actor,air,kind,false);
    }
    if(!busy)StowFleet();

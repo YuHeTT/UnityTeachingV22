@@ -17,11 +17,11 @@ namespace Irrigation {
   string tab="场景总览",toast="系统就绪",exportPath="";int selected,step;double speed=600;bool busy,pausedWall;
   float refreshAt;List<ComparisonResult> comparisons; RawImage worldImage;
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot(){if(FindObjectOfType<PrototypeUI>()==null)new GameObject("IrrigationPrototype").AddComponent<PrototypeUI>();}
-  bool testMode;void Awake(){var cli=Environment.GetCommandLineArgs();testMode=cli.Contains("--score-check")||cli.Contains("--score-report")||cli.Contains("--assembly-scene-check")||cli.Contains("--assembly-operations-check")||cli.Contains("--smoke")||cli.Contains("--operations-check");
+  bool testMode;void Awake(){var cli=Environment.GetCommandLineArgs();testMode=cli.Contains("--visual-check")||cli.Contains("--score-check")||cli.Contains("--score-report")||cli.Contains("--assembly-scene-check")||cli.Contains("--assembly-operations-check")||cli.Contains("--smoke")||cli.Contains("--operations-check");
    Application.targetFrameRate=60;QualitySettings.vSyncCount=0;Application.runInBackground=true;
    font=Resources.Load<Font>("Chinese");if(font==null)font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",20);
    BuildWorld();BuildWorldTeaching();try{sim=Sim.Load();}catch(Exception error){InputFailureScreen(error);return;}LoadManagementContext();sim.TeachingMode=false;EnsureOperations();EnableLiveEvents();BuildShell();BuildExperience();ApplyEquipmentModels();Refresh();StartCoroutine(ReadyMarker());
-   if(Environment.GetCommandLineArgs().Contains("--score-report"))StartCoroutine(ScoreReport());else if(Environment.GetCommandLineArgs().Contains("--score-check"))StartCoroutine(ManagementScoreCheck());else if(Environment.GetCommandLineArgs().Contains("--assembly-operations-check"))StartCoroutine(AssemblyOperationsCheck());else if(Environment.GetCommandLineArgs().Contains("--assembly-scene-check"))StartCoroutine(AssemblySceneCheck());else if(Environment.GetCommandLineArgs().Contains("--operations-check"))StartCoroutine(OperationsCheck());else if(Environment.GetCommandLineArgs().Contains("--portrait-check"))StartCoroutine(PortraitCheck());else if(Environment.GetCommandLineArgs().Contains("--experience-check"))StartCoroutine(ExperienceCheck());else if(Environment.GetCommandLineArgs().Contains("--product-check"))StartCoroutine(ProductCheck());else if(Environment.GetCommandLineArgs().Contains("--workbench-check"))StartCoroutine(WorkbenchCheck());else if(Environment.GetCommandLineArgs().Contains("--smoke"))StartCoroutine(TeachingSmoke());else if(Environment.GetCommandLineArgs().Contains("--presentation-check"))StartCoroutine(PresentationCheck()); RememberDay();
+   if(cli.Contains("--visual-check"))StartCoroutine(VerifyWelcomeMenu());else if(Environment.GetCommandLineArgs().Contains("--score-report"))StartCoroutine(ScoreReport());else if(Environment.GetCommandLineArgs().Contains("--score-check"))StartCoroutine(ManagementScoreCheck());else if(Environment.GetCommandLineArgs().Contains("--assembly-operations-check"))StartCoroutine(AssemblyOperationsCheck());else if(Environment.GetCommandLineArgs().Contains("--assembly-scene-check"))StartCoroutine(AssemblySceneCheck());else if(Environment.GetCommandLineArgs().Contains("--operations-check"))StartCoroutine(OperationsCheck());else if(Environment.GetCommandLineArgs().Contains("--portrait-check"))StartCoroutine(PortraitCheck());else if(Environment.GetCommandLineArgs().Contains("--experience-check"))StartCoroutine(ExperienceCheck());else if(Environment.GetCommandLineArgs().Contains("--product-check"))StartCoroutine(ProductCheck());else if(Environment.GetCommandLineArgs().Contains("--workbench-check"))StartCoroutine(WorkbenchCheck());else if(Environment.GetCommandLineArgs().Contains("--smoke"))StartCoroutine(TeachingSmoke());else if(Environment.GetCommandLineArgs().Contains("--presentation-check"))StartCoroutine(PresentationCheck()); RememberDay();
   }
   static Color C(string hex){Color c;ColorUtility.TryParseHtmlString("#"+hex,out c);return c;}
   RectTransform Rect(Transform parent,string name,float x,float y,float w,float h){var g=new GameObject(name,typeof(RectTransform));g.transform.SetParent(parent,false);var r=g.GetComponent<RectTransform>();r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
@@ -78,7 +78,7 @@ namespace Irrigation {
   }
   void MonitorPage(){
    Header(body,"监测与天气预报","预报 = 做灌溉决定时对未来天气的提前估计。预报参与排程；实际天气参与日结。");
-   var w=sim.VisibleWeather();string[,] values={{"最高 / 最低气温",F(w.Tmax_C)+" / "+F(w.Tmin_C)+" ℃"},{"最高 / 最低湿度",F(w.RHmax_pct)+" / "+F(w.RHmin_pct)+" %"},{"2米风速",F(w.u2_m_s)+" m/s"},{"日净辐射",F(w.Rn_MJ_m2_d)+" MJ/(m²·d)"},{sim.Finished?"日终实际降雨":"预计日降雨",F(w.rain_mm)+" mm"},{"观测质量",!sim.Prepared?"今日未采集":sim.Sample.zones[selected].valid?"模拟读数 · 质检通过":"偏差超阈 · 隔离"}};
+   var w=sim.VisibleWeather();string[,] values={{"最高 / 最低气温",F(w.Tmax_C)+" / "+F(w.Tmin_C)+" ℃"},{"最高 / 最低湿度",F(w.RHmax_pct)+" / "+F(w.RHmin_pct)+" %"},{"2米风速",F(w.u2_m_s)+" m/s"},{"日净辐射",F(w.Rn_MJ_m2_d)+" MJ/(m²·d)"},{sim.Finished?"日终实际降雨":"预计日降雨",F(w.rain_mm)+" mm"},{"观测质量",!sim.Prepared?"今日未采集":sim.Sample.zones[selected].valid?"质检通过":"偏差超阈 · 隔离"}};
    for(int i=0;i<6;i++){int col=i%3,row=i/3;var p=Panel(body,"WeatherCard",24+col*320,137+row*84,304,72,card);Label(p,values[i,0],12,8,280,20,13,muted);Label(p,values[i,1],12,34,280,26,21,i==5&&sim.ProbeDrift?orange:white,true);}
    Label(body,"当时可取得的三日预报",24,315,500,30,21,white,true);
    for(int k=0;k<3&&sim.Day+k<=137;k++){var f=sim.ForecastFor(sim.Day,sim.Day+k);var p=Panel(body,"Forecast",24+k*320,356,304,112,card);
@@ -89,7 +89,7 @@ namespace Irrigation {
    
    Button(body,"五层读数 / 来源 / 质检",24,495,298,40,ShowSample,true);Button(body,"开始 / 复用批次",340,495,298,40,()=>StartCoroutine(Collect(false)));Button(body,"重新采样 / 新批次",655,495,321,40,()=>StartCoroutine(Collect(true)));
    Label(body,measuring?sampleProgress:!sim.Prepared?"今日未采集：画面只提供预报，土壤读数等待发布。":"批次 "+sim.Sample.id+" · "+(sim.SampleMinute/60).ToString("00")+":"+(sim.SampleMinute%60).ToString("00")+" · 虚拟探头",24,552,940,56,18,teal);
-   Label(body,"每日先采集，再决策。采集动画不推进农业模型。",24,611,940,20,13,muted);
+   Label(body,"",24,611,940,20,13,muted);
   }
   void CalcCard(float x,float y,string title,string value,string formula){var p=Panel(body,"Calculation",x,y,464,123,card);Label(p,title,14,12,435,22,15,muted);Label(p,value,14,42,435,33,25,teal,true);Label(p,formula,14,88,435,24,14);}
   void CalculationPage(){
@@ -101,7 +101,7 @@ namespace Irrigation {
    CalcCard(512,329,"④ 水分预警 → 易利用水 RAW",F(z.raw)+" mm","F14：p = "+F(z.raw/z.taw)+"； RAW = p × TAW");
    Label(body,"⑤ "+z.id+"区灌前估计缺水 D0 = "+F(z.est0)+" mm",24,490,945,31,23,white,true);
    Label(body,"目标缺水 = 0.50 × RAW = "+F(.5*z.raw)+" mm    →    理论净建议 = "+F(z.need)+" mm",24,539,945,28,19,teal);
-   Label(body,"缺水比 Dr / RAW = "+F(z.est0/z.raw)+"。超过1表示日模型越阈；图像颜色据此变化。",24,587,945,25,15,muted);
+   Label(body,"缺水比 Dr / RAW = "+F(z.est0/z.raw)+"；1.00为缺水预警线。",24,587,945,25,15,muted);
   }
   void TableHeader(Transform p,string[] titles,float[] xs,float y){Panel(p,"TableHead",24,y,952,35,card);for(int i=0;i<titles.Length;i++)Label(p,titles[i],xs[i],y+9,180,24,14,muted);}
   void AdvicePage(){
@@ -150,7 +150,7 @@ namespace Irrigation {
    if(comparisons==null){Label(body,"还没有三策略批量结果",24,154,930,36,26,teal,true);Label(body,"点击“运行三策略对照”，后台逐日计算6区的137日记录。\n当前人工体验的土壤、设备和事件不会被对照运行改写。",24,213,935,75,19,muted);Button(body,"运行 B0 / B1 / B2 全季对照",24,330,620,51,()=>StartCoroutine(CompareAll()),true);Button(body,"将当前体验推进到第137天",24,404,620,47,()=>AuthorizeJump(137));}
    else{
     double max=comparisons.Max(c=>c.volume);for(int i=0;i<3;i++){var c=comparisons[i];float y=145+i*123;Label(body,c.strategy+"  "+new[]{"固定轮换","当前阈值","三日风险"}[i],24,y,400,28,21,white,true);Panel(body,"BarTrack",24,y+43,500,23,card);Panel(body,"Bar",24,y+43,(float)(500*c.volume/Math.Max(1,max)),23,i==2?teal:blue);Label(body,F(c.volume)+" m³",540,y+38,220,30,23,teal,true);Label(body,"越阈比例 "+F(c.stress*100)+" %    泵时 "+F(c.hours)+" h",24,y+80,900,27,16,muted);}
-    Label(body,"显示用水与缺水风险的权衡；当前模型不计算产量或经济收益。",24,526,940,30,17,orange);
+    Label(body,"累计用水与缺水情况",24,526,940,30,17,orange);
     Button(body,"重新计算三策略",24,575,300,38,()=>StartCoroutine(CompareAll()));Button(body,"导出对照结果",345,575,300,38,ExportComparison);Button(body,"六组 / 18个全季算例",667,575,309,38,ShowMatrix);
    }
    if(comparisons!=null){sim.ComparisonViewed=true;sim.AssessReport();}var summary=sim.Summary();Label(body,"当前体验已结算 "+sim.Records.Count+" 日  /  用水 "+F(summary.volume)+" m³",24,619,950,18,12,muted);

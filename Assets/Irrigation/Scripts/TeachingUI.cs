@@ -55,15 +55,15 @@ namespace Irrigation {
   void MovePatrol(Transform actor,Vector3[] points,float t){float total=0;for(int i=1;i<points.Length;i++)total+=Vector3.Distance(points[i-1],points[i]);float distance=t*total;for(int i=1;i<points.Length;i++){float length=Vector3.Distance(points[i-1],points[i]);if(distance<=length||i==points.Length-1){actor.position=Vector3.Lerp(points[i-1],points[i],length>0?distance/length:1);Vector3 forward=points[i]-points[i-1];forward.y=0;if(forward.sqrMagnitude>.001f)actor.rotation=Quaternion.LookRotation(forward);return;}distance-=length;}}
   void ShowSample(){
    if(!sim.Prepared||sim.Sample==null){Notify("请先采集完整批次。");return;}
-   sim.ViewSource();var q=sim.Sample.zones[selected];var p=Modal(sim.Zones[selected].id+"区 · 五层观测与来源",720);
-   Label(p,"来源："+sim.Sample.source+"\n批次："+sim.Sample.id+"  /  "+sim.Today.date+"  "+((int)sim.SampleMinute/60).ToString("00")+":"+((int)sim.SampleMinute%60).ToString("00"),26,101,970,75,19,teal);
+   sim.ViewSource();var q=sim.Sample.zones[selected];var p=Modal(sim.Zones[selected].id+"区 · 巡检数据",720);
+   Label(p,"采集批次："+sim.Sample.id+"  /  "+DayText(sim.Sample.day),26,101,970,75,19,teal);
    string[] depth={"0.10","0.20","0.30","0.50","0.80"};
    Label(p,"探头深度 m           体积含水率 %         根区权重             有效性",26,199,970,36,19,muted);
    for(int i=0;i<5;i++){
     Label(p,depth[i],26,254+i*49,200,35,22);Label(p,F(q.readings[i]*100),275,254+i*49,230,35,22,q.weights[i]>0?teal:muted);Label(p,F(q.weights[i]),526,254+i*49,200,35,22);Label(p,q.weights[i]>0?"有效根区":"根区外 / 不参与",730,254+i*49,270,35,19,q.weights[i]>0?teal:muted);
    }
    Label(p,"根区加权含水率 "+F(q.theta*100)+" %   /   "+q.quality,26,529,970,36,23,q.valid?teal:orange);
-   Label(p,"QC：物理范围0.13—0.29；与模型偏差≤0.03；覆盖完整；批次≤30分钟。\n正常五层由同一均匀根区模型生成，深层不构造额外剖面。",26,589,970,70,18,muted);
+   Label(p,"QC：物理范围0.13—0.29；与模型偏差≤0.03；覆盖完整；批次≤30分钟。",26,589,970,70,18,muted);
   }
   void ShowReason(){
    if(!sim.Prepared){Notify("先完成采集。");return;}sim.MarkReason();var z=sim.Zones[selected];var p=Modal("为什么推荐给 "+z.id+"区这些水？",560);
@@ -104,7 +104,7 @@ namespace Irrigation {
     Button(p,"标准案例",620,y,176,46,()=>{Clear(overlay);StartCoroutine(EnterStandard(day,lesson));},true);
     Button(p,"我的运行",814,y,199,46,()=>{sim.Lesson=lesson;Clear(overlay);AuthorizeJump(day);});
    }
-   if(sim.TeachingMode)Label(p,"教学进度 "+sim.Score+" / 100（内部进度分）",26,692,600,31,21,teal,true);
+   if(sim.TeachingMode)Label(p,"教学完成 "+(sim.Score/20)+" / 5",26,692,600,31,21,teal,true);
    Button(p,"进入第71日预报落空",620,693,393,47,()=>{Clear(overlay);StartCoroutine(EnterStandard(71,sim.Lesson));});
    if(sim.TeachingMode)Button(p,"重做当前任务",26,743,260,36,()=>{sim.LessonDone[sim.Lesson]=false;Clear(overlay);StartCoroutine(EnterStandard(Sim.Nodes[sim.Lesson],sim.Lesson));});
   }
@@ -112,7 +112,7 @@ namespace Irrigation {
    if(busy)yield break;busy=true;if(sim.Running&&!sim.Paused)sim.Pause();sim.Save(Path.Combine(Application.persistentDataPath,"History",sim.RunId));
    var old=sim;var fresh=new Sim(sim.Data);fresh.TeachingMode=false;
    RememberState(fresh);while(fresh.Day<day){fresh.AutoDay();fresh.NextDay();RememberState(fresh);if(fresh.Day%5==0){toast="标准B2基线生成到第"+fresh.Day+"日";Refresh();yield return null;}}
-   fresh.ParentRunId=old.RunId;fresh.TeachingMode=old.TeachingMode;fresh.Lesson=lesson;fresh.LessonDone=(bool[])old.LessonDone.Clone();if(teacherResetPending){fresh.LessonDone[lesson]=false;teacherResetPending=false;}fresh.CaseId="标准练习-D"+day;fresh.FormalRun=false;fresh.RobotKind=old.RobotKind;fresh.DroneKind=old.DroneKind;sim=fresh;EnsureOperations();ApplyEquipmentModels();EnableLiveEvents();comparisons=null;busy=false;tab="场景总览";RememberDay();Notify("已进入第"+day+"天，请从采集开始。");Refresh();
+   fresh.Strategy=old.Strategy;fresh.ParentRunId=old.RunId;fresh.TeachingMode=old.TeachingMode;fresh.Lesson=lesson;fresh.LessonDone=(bool[])old.LessonDone.Clone();if(teacherResetPending){fresh.LessonDone[lesson]=false;teacherResetPending=false;}fresh.CaseId="标准练习-D"+day;fresh.FormalRun=false;fresh.RobotKind=old.RobotKind;fresh.DroneKind=old.DroneKind;sim=fresh;EnsureOperations();ApplyEquipmentModels();EnableLiveEvents();comparisons=null;busy=false;tab="场景总览";RememberDay();draftDay=-1;pendingTarget=0;jumpStrategy=-1;Notify("已进入第"+day+"天 · 使用B"+sim.Strategy+"，请从采集开始。");Refresh();
   }
   void EventMenu(){
    var p=Modal("事件控制台 · 规定触发点",760);
